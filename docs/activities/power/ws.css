@@ -23,6 +23,9 @@ a { color: var(--accent); }
   align-items: center; justify-content: space-between; padding: 8px 16px;
   background: var(--card); border-bottom: 1px solid var(--line); }
 .grp { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+.bar.need { background: var(--input); border-bottom: 2px solid var(--warn); }
+.bar.need .grp select { outline: 2px solid var(--warn); }
+section { scroll-margin-top: 72px; }
 .status { font-size: .85rem; }
 .status.on { color: var(--accent); }
 .status.off { color: var(--muted); }
@@ -37,7 +40,7 @@ a { color: var(--accent); }
 .q p { margin: 0 0 8px; }
 .note { margin: 12px 0; background: var(--accent-soft); border-color: transparent; }
 
-input[type=text], select, textarea { font: inherit; color: var(--fg); background: var(--input);
+input[type=text], select, textarea { font-family: inherit; font-size: 16px; line-height: 1.4; color: var(--fg); background: var(--input);
   border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 44px; }
 textarea { width: 100%; resize: vertical; }
 input[type=text] { width: 6.5em; }
@@ -56,16 +59,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .unit { white-space: nowrap; }
 
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.seg label, .chip { position: relative; cursor: pointer; }
-.seg input, .chip input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { position: relative; cursor: pointer; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg span { display: inline-block; min-width: 52px; min-height: 42px; line-height: 42px; text-align: center; padding: 0 10px; }
 .seg label + label span { border-left: 1px solid var(--line); }
-.seg input:checked + span, .chip input:checked + span { background: var(--accent); color: var(--bg); font-weight: 600; }
-.seg input:focus-visible + span, .chip input:focus-visible + span { outline: 2px solid var(--accent); }
-
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip span { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 8px;
-  border: 1px solid var(--line); background: var(--input); font-weight: 600; }
+.seg input:checked + span { background: var(--accent); color: var(--bg); font-weight: 600; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); }
 
 .choices { display: grid; gap: 6px; }
 .choice { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; min-height: 44px;
@@ -81,9 +80,30 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .f { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
 .f select, .f input { color: var(--fg); }
-.f select { width: 100%; }
+.f select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
+.grid > * { min-width: 0; }
+.f .unit { display: flex; align-items: center; gap: 6px; }
+.f .unit input { flex: 1; min-width: 0; width: auto; }
 .f.wide { grid-column: 1 / -1; }
 .f.wide input { width: 100%; }
 
 footer { margin-top: 32px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .ghost { font: inherit; background: none; border: 1px solid var(--line); color: var(--warn); border-radius: 8px; padding: 8px 12px; min-height: 44px; }
+
+/* one description = name / rating / details, each on its own line; .nb phrases never split */
+.desc { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.desc .spec { margin-top: 2px; }
+.desc .muted { margin-top: 2px; }
+.nb { white-space: nowrap; }
+.qhead { font-size: 1rem; }
+.needs { display: block; width: fit-content; margin-top: 6px; padding: 2px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.ask { color: var(--muted); font-size: .9rem; }
+
+/* tablets: use the width */
+@media (min-width: 640px) {
+  .cards, .choices { grid-template-columns: 1fr 1fr; }
+  .grid { grid-template-columns: 1fr 1fr 1fr; }
+  .grid .f.wide { grid-column: span 3; }
+}
+.f .seg { align-self: flex-start; }

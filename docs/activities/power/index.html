@@ -77,18 +77,26 @@
 <script src="config.js"></script>
 <script>
 /* ---------- content ---------- */
-var SOURCES = [
-  ["A", "Laptop USB-A port", "5 V DC", "0.5 A", "Also carries data"],
-  ["B", "USB phone charger", "5 V DC", "3 A", "Needs a wall outlet"],
-  ["C", "USB power bank", "5 V DC", "2.1 A", "10,000 mAh · portable"],
-  ["D", "Doorbell transformer", "12 V AC", "1 A", "Needs a wall outlet"],
-  ["E", "DC wall adapter", "12 V DC", "2 A", "Needs a wall outlet"],
-  ["F", "4 × AA alkaline holder", "6 V DC nominal (6.4 V fresh, 4.0 V empty)", "1 A", "2.5 Ah · portable"],
-  ["G", "2-cell Li-ion pack (2S)", "7.4 V DC nominal (8.4 V full, 6.0 V empty)", "5 A", "2.6 Ah · portable, light"],
-  ["H", "Sealed lead-acid (UPS) battery", "12 V DC nominal (about 11.5–13 V)", "10 A", "7 Ah · portable, about 2 kg"],
-  ["I", "Lab bench supply", "0–30 V DC, adjustable", "3 A", "Lab bench only"],
-  ["J", "Wall outlet", "220 V AC, 50 Hz", "10 A (breaker)", ""]
+var SOURCES = [   // [id, name, voltage, max current, details (each item stays on one line)]
+  ["A", "Laptop USB-A port", "5 V DC", "0.5 A", ["Also carries data"]],
+  ["B", "USB phone charger", "5 V DC", "3 A", ["Needs a wall outlet"]],
+  ["C", "USB power bank", "5 V DC", "2.1 A", ["10,000 mAh", "Portable"]],
+  ["D", "Doorbell transformer", "12 V AC", "1 A", ["Needs a wall outlet"]],
+  ["E", "DC wall adapter", "12 V DC", "2 A", ["Needs a wall outlet"]],
+  ["F", "4 × AA alkaline holder", "6 V DC nominal", "1 A", ["6.4 V fresh → 4.0 V empty", "2.5 Ah", "Portable"]],
+  ["G", "2-cell Li-ion pack (2S)", "7.4 V DC nominal", "5 A", ["8.4 V full → 6.0 V empty", "2.6 Ah", "Portable, light"]],
+  ["H", "Sealed lead-acid (UPS) battery", "12 V DC nominal", "10 A", ["About 11.5–13 V", "7 Ah", "About 2 kg"]],
+  ["I", "Lab bench supply", "0–30 V DC adjustable", "3 A", ["Lab bench only"]],
+  ["J", "Wall outlet", "220 V AC 50 Hz", "10 A (breaker)", []]
 ];
+/* name / rating / details, each on its own line; phrases never split mid-way */
+function nb(t) { return '<span class="nb">' + t + '</span>'; }
+function desc(s) {
+  return '<span class="desc"><b>' + s[1] + '</b>' +
+    '<span class="spec">' + nb(s[2]) + ' · ' + nb("max " + s[3]) + '</span>' +
+    (s[4].length ? '<span class="muted">' + s[4].map(nb).join(" · ") + '</span>' : '') + '</span>';
+}
+function needs(t) { return '<span class="needs">needs ' + nb(t) + '</span>'; }
 var LOADS = [                                   // [load, needs, the four sources offered]
   ["ESP32 dev board, on your desk", "5 V DC, 0.3 A", "ACDE"],
   ["USB desk fan", "5 V DC, 0.8 A", "ABCF"],
@@ -121,13 +129,12 @@ var ids = SOURCES.map(function (s) { return s[0]; });
 
 SOURCES.forEach(function (s) {
   document.getElementById("sources").appendChild(el("div", { "class": "card" },
-    '<span class="id">' + s[0] + '</span><div><b>' + s[1] + '</b><br>' + s[2] + ' · max ' + s[3] +
-    (s[4] ? '<br><span class="muted">' + s[4] + '</span>' : '') + '</div>'));
+    '<span class="id">' + s[0] + '</span>' + desc(s)));
 });
 
 SOURCES.forEach(function (s) {
   var row = el("div", { "class": "row e1row" },
-    '<span class="id">' + s[0] + '</span><span class="lbl">' + s[1] + '<br><span class="muted">' + s[2] + ' · ' + s[3] + '</span></span>' +
+    '<span class="id">' + s[0] + '</span><span class="lbl desc"><b>' + s[1] + '</b><span class="spec">' + nb(s[2]) + ' · ' + nb("max " + s[3]) + '</span></span>' +
     '<span class="seg u"><label><input type="radio" name="e1.type.' + s[0] + '" data-k="e1.type.' + s[0] + '" value="AC"><span>AC</span></label>' +
     '<label><input type="radio" name="e1.type.' + s[0] + '" data-k="e1.type.' + s[0] + '" value="DC"><span>DC</span></label></span>' +
     '<span class="unit u"><input type="text" inputmode="decimal" data-k="e1.w.' + s[0] + '" placeholder="max"> W</span>');
@@ -139,31 +146,36 @@ LOADS.forEach(function (l, i) {
   var choices = l[2].split("").map(function (id) {
     var s = SOURCES[ids.indexOf(id)];
     return '<label class="choice"><input type="checkbox" data-k="e2.l' + n + '.' + id + '"><span class="box"></span>' +
-      '<span class="id">' + id + '</span><span><b>' + s[1] + '</b><br>' + s[2] + ' · max ' + s[3] +
-      (s[4] ? ' · <span class="muted">' + s[4] + '</span>' : '') + '</span></label>';
+      '<span class="id">' + id + '</span>' + desc(s) + '</label>';
   }).join("");
   document.getElementById("e2").appendChild(el("div", { "class": "u q" },
-    '<p><b>2.' + n + '</b> ' + l[0] + ' — needs <b>' + l[1] + '</b>. Which of these sources work?</p><div class="choices">' + choices + '</div>'));
+    '<p class="qhead"><b>2.' + n + '</b> ' + l[0] + needs(l[1]) + '</p>' +
+    '<p class="ask">Which of these sources work?</p><div class="choices">' + choices + '</div>'));
 });
 
 CONVS.forEach(function (c) {
   document.getElementById("convs").appendChild(el("div", { "class": "card" },
-    '<span class="id">' + c[0] + '</span><div><b><a href="' + c[2] + '" target="_blank" rel="noopener">' + c[1] + '</a></b> · ' + c[3] +
-    '<br>In ' + c[4] + ' → Out ' + c[5] + '<br><span class="muted">' + c[6] + '</span></div>'));
+    '<span class="id">' + c[0] + '</span><span class="desc"><b>' + nb(c[3]) + ' · ' + nb('<a href="' + c[2] + '" target="_blank" rel="noopener">' + c[1] + '</a>') + '</b>' +
+    '<span class="spec">' + nb("In " + c[4]) + ' → ' + nb("Out " + c[5]) + '</span><span class="muted">' + c[6] + '</span></span>'));
 });
 
 E3.forEach(function (x, i) {
   var k = "e3." + x[0] + ".";
-  var srcOpts = '<option value=""></option>' + ids.map(function (id) { return '<option>' + id + '</option>'; }).join("");
-  var cvOpts = '<option value=""></option>' + CONVS.map(function (c) { return '<option>' + c[0] + '</option>'; }).join("") + '<option>none</option>';
+  /* option value stays the bare letter, so saved answers and the key are unchanged */
+  var srcOpts = '<option value="">— choose a source —</option>' + SOURCES.map(function (s) {
+    return '<option value="' + s[0] + '">' + s[0] + ' · ' + s[1] + ' (' + s[2] + ', ' + s[3] + ')</option>';
+  }).join("");
+  var cvOpts = '<option value="">— choose a converter —</option>' + CONVS.map(function (c) {
+    return '<option value="' + c[0] + '">' + c[0] + ' · ' + c[3] + ', in ' + c[4] + ' → ' + c[5] + '</option>';
+  }).join("") + '<option value="none">None (connect directly)</option>';
   function num(key, label, unit) {
     return '<label class="u f"><span>' + label + '</span><span class="unit"><input type="text" inputmode="decimal" data-k="' + k + key + '"> ' + unit + '</span></label>';
   }
   document.getElementById("e3").appendChild(el("div", { "class": "q load" },
-    '<p><b>3.' + (i + 1) + ' Load ' + x[0] + '.</b> ' + x[1] + ' Needs <b>' + x[2] + '</b>.</p>' +
+    '<p class="qhead"><b>3.' + (i + 1) + ' Load ' + x[0] + '.</b> ' + x[1] + needs(x[2]) + '</p>' +
     '<div class="grid">' +
-    '<label class="u f">Source<select data-k="' + k + 'src">' + srcOpts + '</select></label>' +
-    '<label class="u f">Converter<select data-k="' + k + 'conv">' + cvOpts + '</select></label>' +
+    '<label class="u f wide">Source<select data-k="' + k + 'src">' + srcOpts + '</select></label>' +
+    '<label class="u f wide">Converter<select data-k="' + k + 'conv">' + cvOpts + '</select></label>' +
     '<label class="u f wide">Source voltage range<input type="text" data-k="' + k + 'range" placeholder="e.g. 4.0–6.4 V"></label>' +
     num("pout", "P<sub>out</sub>", "W") + num("pin", "P<sub>in</sub>", "W") + num("iin", "I<sub>in</sub>", "A") +
     '<div class="u f">OK?<span class="seg"><label><input type="radio" name="' + k + 'ok" data-k="' + k + 'ok" value="Yes"><span>Yes</span></label>' +
@@ -248,7 +260,8 @@ function pushSoon() { clearTimeout(timer); timer = setTimeout(pushNow, 1200); }
 function url(group) { return DB + "/es/" + ACTIVITY + "/" + today() + "/" + group + "/" + store.dev + ".json"; }
 function pushNow() {
   var g = store.group;
-  if (!g) { setStatus("off", "pick your lab group"); return; }
+  document.querySelector(".bar").classList.toggle("need", !g);
+  if (!g) { setStatus("err", "pick your lab group first"); return; }
   var doc = { group: g, dev: store.dev, ts: Date.now(), ex: summarize() };
   fetch(url(g), { method: "PUT", body: JSON.stringify(doc) })
     .then(function (r) { if (!r.ok) throw new Error(r.status); setStatus("on", "connected · " + g); })
