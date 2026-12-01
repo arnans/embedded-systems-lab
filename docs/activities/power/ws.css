@@ -107,3 +107,4 @@ footer { margin-top: 32px; display: flex; justify-content: space-between; align-
   .grid .f.wide { grid-column: span 3; }
 }
 .f .seg { align-self: flex-start; }
+.ai { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); font-size: .85rem; }
