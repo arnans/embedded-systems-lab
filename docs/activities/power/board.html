@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Worksheet Board</title>
+<link rel="stylesheet" href="ws.css">
+<style>
+  main { max-width: 1200px; }
+  .top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .big { font-size: 2.2rem; font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--card); opacity: .45; }
+  .tile.on { opacity: 1; border-color: var(--accent); }
+  .tile.done { background: var(--accent-soft); }
+  .tile .name { font-weight: 700; font-size: .9rem; }
+  .bars { display: grid; gap: 3px; margin-top: 4px; }
+  .b { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .b i { display: block; height: 100%; background: var(--accent); }
+  .ago { font-size: .75rem; color: var(--muted); }
+  .sum { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 4px; }
+  .sum div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  input[type=date] { font: inherit; min-height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--input); color: var(--fg); padding: 4px 8px; }
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1>Power worksheet — participation</h1>
+  <label>Day <input type="date" id="day"></label>
+</div>
+<p class="muted">Each bar is one exercise (1 Sort, 2 Direct, 3 Convert): share of answer boxes filled. A group counts as participating once any box is filled. <span id="conn">connecting…</span></p>
+<div class="sum" id="sum"></div>
+<div id="board"></div>
+</main>
+<script src="config.js"></script>
+<script>
+var tree = {}, es = null;
+var dayInput = document.getElementById("day");
+function today() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+dayInput.value = today();
+
+function apply(kind, path, data) {
+  var parts = String(path || "/").split("/").filter(Boolean);
+  if (kind === "put" && !parts.length) { tree = data || {}; return; }
+  var node = tree;
+  for (var i = 0; i < parts.length - 1; i++) {
+    if (typeof node[parts[i]] !== "object" || !node[parts[i]]) node[parts[i]] = {};
+    node = node[parts[i]];
+  }
+  var leaf = parts[parts.length - 1];
+  if (kind === "patch") {
+    var t = leaf === undefined ? node : (node[leaf] = (typeof node[leaf] === "object" && node[leaf]) || {});
+    Object.keys(data || {}).forEach(function (k) { if (data[k] === null) delete t[k]; else t[k] = data[k]; });
+  } else if (data === null) delete node[leaf];
+  else node[leaf] = data;
+}
+
+function view(group) {
+  var devs = tree[group] || {}, ex = {}, ts = 0, any = false;
+  Object.keys(devs).forEach(function (d) {
+    var doc = devs[d] || {};
+    ts = Math.max(ts, doc.ts || 0);
+    Object.keys(doc.ex || {}).forEach(function (k) {
+      var e = doc.ex[k], cur = ex[k] || { f: 0, t: e.t || 0 };
+      ex[k] = { f: Math.max(cur.f, e.f || 0), t: Math.max(cur.t, e.t || 0) };
+      if (e.f > 0) any = true;
+    });
+  });
+  return { ex: ex, ts: ts, seen: Object.keys(devs).length > 0, any: any };
+}
+function ago(ts) {
+  if (!ts) return "";
+  var s = Math.round((Date.now() - ts) / 1000);
+  return s < 60 ? s + " s ago" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago";
+}
+
+function render() {
+  var board = document.getElementById("board"), total = 0, part = 0, open = 0, complete = 0;
+  board.innerHTML = "";
+  GROUPS.forEach(function (g) {
+    var gp = 0, h = document.createElement("h2"), tiles = document.createElement("div");
+    tiles.className = "tiles";
+    for (var i = 1; i <= g.n; i++) {
+      var name = g.prefix + (i < 10 ? "0" : "") + i, v = view(name), t = document.createElement("div");
+      total++;
+      var all = Object.keys(EX_NAMES).every(function (k) { return v.ex[k] && v.ex[k].t && v.ex[k].f >= v.ex[k].t; });
+      if (v.seen) open++;
+      if (v.any) { part++; gp++; }
+      if (all) complete++;
+      t.className = "tile" + (v.any ? " on" : "") + (all ? " done" : "");
+      t.title = Object.keys(EX_NAMES).map(function (k) { var e = v.ex[k]; return EX_NAMES[k] + ": " + (e ? e.f + "/" + e.t : "—"); }).join("\n");
+      t.innerHTML = '<div class="name">' + name.replace(g.prefix, g.prefix.replace(/-$/, " ")) + '</div><div class="bars">' +
+        Object.keys(EX_NAMES).map(function (k) {
+          var e = v.ex[k], pct = e && e.t ? Math.round(100 * e.f / e.t) : 0;
+          return '<div class="b"><i style="width:' + pct + '%"></i></div>';
+        }).join("") + '</div><div class="ago">' + (v.seen ? ago(v.ts) : "&nbsp;") + '</div>';
+      tiles.appendChild(t);
+    }
+    h.textContent = g.label + " — " + gp + " / " + g.n + " participating";
+    board.appendChild(h);
+    board.appendChild(tiles);
+  });
+  document.getElementById("sum").innerHTML =
+    '<div><span class="big">' + part + '</span> / ' + total + '<br><span class="muted">groups participating</span></div>' +
+    '<div><span class="big">' + open + '</span><br><span class="muted">groups connected</span></div>' +
+    '<div><span class="big">' + complete + '</span><br><span class="muted">groups with every box filled</span></div>';
+}
+
+function connect() {
+  if (es) es.close();
+  tree = {};
+  render();
+  var conn = document.getElementById("conn");
+  es = new EventSource(DB + "/es/" + ACTIVITY + "/" + dayInput.value + ".json");
+  function on(kind) {
+    return function (ev) { var m = JSON.parse(ev.data); apply(kind, m.path, m.data); conn.textContent = "live"; render(); };
+  }
+  es.addEventListener("put", on("put"));
+  es.addEventListener("patch", on("patch"));
+  es.addEventListener("cancel", function () { conn.textContent = "database refused the read: check the rules"; });
+  es.onerror = function () { conn.textContent = "reconnecting…"; };
+}
+dayInput.addEventListener("change", connect);
+setInterval(render, 30000);
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Sources Worksheet</title>
+<link rel="stylesheet" href="ws.css">
+</head>
+<body>
+<header class="bar">
+  <label class="grp">Lab group
+    <select id="group"><option value="">— pick —</option></select>
+  </label>
+  <span id="status" class="status off">● not connected</span>
+</header>
+
+<main>
+<h1>Power sources and converters</h1>
+<p class="lead">Work as a pair. Pick your lab group above. Answers are saved on this phone as you type. Ratings in the source table are example values; the converters in Exercise 3 are real products.</p>
+
+<section>
+  <h2>Power sources</h2>
+  <div id="sources" class="cards"></div>
+</section>
+
+<section data-ex="e1">
+  <h2><span class="num">1</span> Sort and size the sources</h2>
+  <p>For each source, choose <b>AC</b> or <b>DC</b>, then calculate the maximum power it can deliver, <b>P = V × I</b>. For AC sources, treat V × I as watts. For the bench supply, use its highest voltage. For batteries, use the nominal voltage.</p>
+  <div id="e1"></div>
+  <div class="u q">
+    <p><b>1.3</b> Source C is labelled <b>10,000 mAh</b>. Can it deliver 10 A? What does mAh tell you?</p>
+    <textarea data-k="e1.mah" rows="3"></textarea>
+  </div>
+</section>
+
+<section data-ex="e2">
+  <h2><span class="num">2</span> Which sources work?</h2>
+  <p>Connect each load <b>directly</b>, with no converter. Tap <b>every</b> source that works; more than one may apply. A source works only if it has the right type (AC or DC), the right voltage, enough current, and fits the situation.</p>
+  <div id="e2"></div>
+  <div class="u q">
+    <p><b>2.7</b> For load 6, why not use G?</p>
+    <textarea data-k="e2.whyG" rows="2"></textarea>
+  </div>
+</section>
+
+<section data-ex="e3">
+  <h2><span class="num">3</span> Choose a source <i>and</i> a converter</h2>
+  <p>A DC–DC converter changes one DC voltage into another, so a load no longer has to match a source exactly.</p>
+  <ul class="tight">
+    <li><b>Buck</b> steps voltage down. Input must be above the output.</li>
+    <li><b>Boost</b> steps voltage up. Input must be below the output.</li>
+    <li><b>Buck-boost</b> does both. Input can be above or below the output.</li>
+  </ul>
+  <div id="convs" class="cards"></div>
+  <div class="note">
+    Assume every converter is <b>85% efficient</b>. For each load:
+    <ol class="tight">
+      <li>Pick a source and a converter.</li>
+      <li>Check the source's <b>whole</b> voltage range fits the converter's input range.</li>
+      <li>P<sub>out</sub> = V<sub>out</sub> × I<sub>out</sub> → P<sub>in</sub> = P<sub>out</sub> ÷ 0.85 → I<sub>in</sub> = P<sub>in</sub> ÷ V<sub>source</sub>. Use the <b>lowest</b> source voltage: that is when I<sub>in</sub> is highest.</li>
+      <li>Check I<sub>in</sub> is within the source's max current and the converter's limit.</li>
+    </ol>
+  </div>
+  <div id="e3"></div>
+  <div class="u q">
+    <p><b>3.4</b> For load Z, why can't you use converter Q? Why can't you connect F directly?</p>
+    <textarea data-k="e3.whyZ" rows="3"></textarea>
+  </div>
+</section>
+
+<footer>
+  <p id="saved" class="muted">Saved on this phone.</p>
+  <button id="clear" type="button" class="ghost">Clear all answers</button>
+</footer>
+</main>
+
+<script src="config.js"></script>
+<script>
+/* ---------- content ---------- */
+var SOURCES = [
+  ["A", "Laptop USB-A port", "5 V DC", "0.5 A", "Also carries data"],
+  ["B", "USB phone charger", "5 V DC", "3 A", "Needs a wall outlet"],
+  ["C", "USB power bank", "5 V DC", "2.1 A", "10,000 mAh · portable"],
+  ["D", "Doorbell transformer", "12 V AC", "1 A", "Needs a wall outlet"],
+  ["E", "DC wall adapter", "12 V DC", "2 A", "Needs a wall outlet"],
+  ["F", "4 × AA alkaline holder", "6 V DC nominal (6.4 V fresh, 4.0 V empty)", "1 A", "2.5 Ah · portable"],
+  ["G", "2-cell Li-ion pack (2S)", "7.4 V DC nominal (8.4 V full, 6.0 V empty)", "5 A", "2.6 Ah · portable, light"],
+  ["H", "Sealed lead-acid (UPS) battery", "12 V DC nominal (about 11.5–13 V)", "10 A", "7 Ah · portable, about 2 kg"],
+  ["I", "Lab bench supply", "0–30 V DC, adjustable", "3 A", "Lab bench only"],
+  ["J", "Wall outlet", "220 V AC, 50 Hz", "10 A (breaker)", ""]
+];
+var LOADS = [
+  ["ESP32 dev board, on your desk", "5 V DC, 0.3 A"],
+  ["USB desk fan", "5 V DC, 0.8 A"],
+  ["LED strip", "12 V DC, 1.5 A"],
+  ["Doorbell chime", "12 V AC, 0.5 A"],
+  ["Electric fan", "220 V AC, 0.2 A"],
+  ["Toy car motor, rated 6 V (riding on the car)", "6 V DC, 0.8 A"]
+];
+var CONVS = [
+  ["P", "Pololu D24V22F3", "https://www.pololu.com/product/2857/specs", "Buck", "4–36 V", "3.3 V", "2.6 A output (typical max, at 24 V input)"],
+  ["Q", "Pololu D24V22F5", "https://www.pololu.com/product/2858/specs", "Buck", "5.3–36 V", "5 V", "2.5 A output (typical max, at 24 V input)"],
+  ["R", "Pololu D24V22F12", "https://www.pololu.com/product/2855/specs", "Buck", "12.7–36 V", "12 V", "2.2 A output (typical max, at 24 V input)"],
+  ["S", "Pololu U3V16F12", "https://www.pololu.com/product/4945/specs", "Boost", "2.7–16 V (2.7 V to start)", "12 V", "1.5 A input (typical max)"],
+  ["T", "Pololu S7V8F5", "https://www.pololu.com/product/2123/specs", "Buck-boost", "2.7–11.8 V", "5 V", "1 A output stepping down; over 0.5 A in most cases stepping up"]
+];
+var E3 = [
+  ["X", "An ESP32-S3 sensor node on a shelf next to a wall outlet.", "3.3 V DC, 0.3 A"],
+  ["Y", "A water pump carried around a garden, no outlet nearby. Choose something lighter than H.", "12 V DC, 0.4 A"],
+  ["Z", "A GPS logger that must run on AA batteries until they are empty. Tolerates at most 5.5 V.", "5 V DC, 0.3 A"]
+];
+
+/* ---------- render ---------- */
+function el(tag, attrs, html) {
+  var e = document.createElement(tag);
+  for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+var ids = SOURCES.map(function (s) { return s[0]; });
+
+SOURCES.forEach(function (s) {
+  document.getElementById("sources").appendChild(el("div", { "class": "card" },
+    '<span class="id">' + s[0] + '</span><div><b>' + s[1] + '</b><br>' + s[2] + ' · max ' + s[3] +
+    (s[4] ? '<br><span class="muted">' + s[4] + '</span>' : '') + '</div>'));
+});
+
+SOURCES.forEach(function (s) {
+  var row = el("div", { "class": "row e1row" },
+    '<span class="id">' + s[0] + '</span><span class="lbl">' + s[1] + '<br><span class="muted">' + s[2] + ' · ' + s[3] + '</span></span>' +
+    '<span class="seg u"><label><input type="radio" name="e1.type.' + s[0] + '" data-k="e1.type.' + s[0] + '" value="AC"><span>AC</span></label>' +
+    '<label><input type="radio" name="e1.type.' + s[0] + '" data-k="e1.type.' + s[0] + '" value="DC"><span>DC</span></label></span>' +
+    '<span class="unit u"><input type="text" inputmode="decimal" data-k="e1.w.' + s[0] + '" placeholder="max"> W</span>');
+  document.getElementById("e1").appendChild(row);
+});
+
+LOADS.forEach(function (l, i) {
+  var n = i + 1;
+  var chips = ids.map(function (id) {
+    return '<label class="chip"><input type="checkbox" data-k="e2.l' + n + '.' + id + '"><span>' + id + '</span></label>';
+  }).join("");
+  document.getElementById("e2").appendChild(el("div", { "class": "u q" },
+    '<p><b>2.' + n + '</b> ' + l[0] + ' — <b>' + l[1] + '</b></p><div class="chips">' + chips + '</div>'));
+});
+
+CONVS.forEach(function (c) {
+  document.getElementById("convs").appendChild(el("div", { "class": "card" },
+    '<span class="id">' + c[0] + '</span><div><b><a href="' + c[2] + '" target="_blank" rel="noopener">' + c[1] + '</a></b> · ' + c[3] +
+    '<br>In ' + c[4] + ' → Out ' + c[5] + '<br><span class="muted">' + c[6] + '</span></div>'));
+});
+
+E3.forEach(function (x, i) {
+  var k = "e3." + x[0] + ".";
+  var srcOpts = '<option value=""></option>' + ids.map(function (id) { return '<option>' + id + '</option>'; }).join("");
+  var cvOpts = '<option value=""></option>' + CONVS.map(function (c) { return '<option>' + c[0] + '</option>'; }).join("") + '<option>none</option>';
+  function num(key, label, unit) {
+    return '<label class="u f"><span>' + label + '</span><span class="unit"><input type="text" inputmode="decimal" data-k="' + k + key + '"> ' + unit + '</span></label>';
+  }
+  document.getElementById("e3").appendChild(el("div", { "class": "q load" },
+    '<p><b>3.' + (i + 1) + ' Load ' + x[0] + '.</b> ' + x[1] + ' Needs <b>' + x[2] + '</b>.</p>' +
+    '<div class="grid">' +
+    '<label class="u f">Source<select data-k="' + k + 'src">' + srcOpts + '</select></label>' +
+    '<label class="u f">Converter<select data-k="' + k + 'conv">' + cvOpts + '</select></label>' +
+    '<label class="u f wide">Source voltage range<input type="text" data-k="' + k + 'range" placeholder="e.g. 4.0–6.4 V"></label>' +
+    num("pout", "P<sub>out</sub>", "W") + num("pin", "P<sub>in</sub>", "W") + num("iin", "I<sub>in</sub>", "A") +
+    '<div class="u f">OK?<span class="seg"><label><input type="radio" name="' + k + 'ok" data-k="' + k + 'ok" value="Yes"><span>Yes</span></label>' +
+    '<label><input type="radio" name="' + k + 'ok" data-k="' + k + 'ok" value="No"><span>No</span></label></span></div>' +
+    '</div>'));
+});
+
+var groupSel = document.getElementById("group");
+GROUPS.forEach(function (g) {
+  var og = el("optgroup", { label: g.label });
+  for (var i = 1; i <= g.n; i++) {
+    var name = g.prefix + (i < 10 ? "0" : "") + i;
+    og.appendChild(el("option", { value: name }, name));
+  }
+  groupSel.appendChild(og);
+});
+
+/* ---------- storage ---------- */
+var KEY = "es-ws." + ACTIVITY + ".v1";
+var store;
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
+store.f = store.f || {};
+if (!store.dev) store.dev = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, "x");
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+var fields = Array.prototype.slice.call(document.querySelectorAll("[data-k]"));
+fields.forEach(function (f) {
+  var v = store.f[f.getAttribute("data-k")];
+  if (f.type === "radio") f.checked = v === f.value;
+  else if (f.type === "checkbox") f.checked = !!v;
+  else if (v !== undefined) f.value = v;
+});
+if (store.group) groupSel.value = store.group;
+
+function onField(e) {
+  var f = e.target, k = f.getAttribute && f.getAttribute("data-k");
+  if (!k) return;
+  if (f.type === "checkbox") { if (f.checked) store.f[k] = true; else delete store.f[k]; }
+  else if (f.type === "radio") { if (f.checked) store.f[k] = f.value; }
+  else store.f[k] = f.value;
+  persist();
+  pushSoon();
+}
+document.addEventListener("input", onField);
+document.addEventListener("change", onField);
+
+document.getElementById("clear").addEventListener("click", function () {
+  if (!confirm("Clear every answer on this phone?")) return;
+  store.f = {};
+  persist();
+  location.reload();
+});
+
+/* ---------- progress ---------- */
+function filled(u) {
+  return Array.prototype.some.call(u.querySelectorAll("[data-k]"), function (f) {
+    var k = f.getAttribute("data-k"), v = store.f[k];
+    if (f.type === "radio") return v === f.value;
+    if (f.type === "checkbox") return !!v;
+    return !!(v && String(v).trim());
+  });
+}
+function summarize() {
+  var ex = {};
+  document.querySelectorAll("[data-ex]").forEach(function (s) {
+    var units = s.querySelectorAll(".u"), done = 0;
+    units.forEach(function (u) { if (filled(u)) done++; });
+    ex[s.getAttribute("data-ex")] = { f: done, t: units.length };
+  });
+  return ex;
+}
+
+function today() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+var statusEl = document.getElementById("status");
+function setStatus(cls, text) { statusEl.className = "status " + cls; statusEl.textContent = "● " + text; }
+
+var timer = null;
+function pushSoon() { clearTimeout(timer); timer = setTimeout(pushNow, 1200); }
+function url(group) { return DB + "/es/" + ACTIVITY + "/" + today() + "/" + group + "/" + store.dev + ".json"; }
+function pushNow() {
+  var g = store.group;
+  if (!g) { setStatus("off", "pick your lab group"); return; }
+  var doc = { group: g, dev: store.dev, ts: Date.now(), ex: summarize() };
+  fetch(url(g), { method: "PUT", body: JSON.stringify(doc) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); setStatus("on", "connected · " + g); })
+    .catch(function () { setStatus("err", "offline · answers still saved"); });
+}
+
+groupSel.addEventListener("change", function () {
+  var old = store.group, g = groupSel.value;
+  if (old && old !== g) fetch(url(old), { method: "DELETE" }).catch(function () {});
+  store.group = g || undefined;
+  persist();
+  pushNow();
+});
+
+pushNow();
+document.addEventListener("visibilitychange", function () { if (!document.hidden) pushSoon(); });
+window.addEventListener("online", pushSoon);
+</script>
+</body>
+</html>
