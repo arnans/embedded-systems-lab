@@ -35,7 +35,7 @@
 
 <section data-ex="e2">
   <h2><span class="num">2</span> Which sources work?</h2>
-  <p>Connect each load <b>directly</b>, with no converter. Tap <b>every</b> source that works; more than one may apply. A source works only if it has the right type (AC or DC), the right voltage, enough current, and fits the situation.</p>
+  <p>Connect each load <b>directly</b>, with no converter. Tick <b>every</b> source that works; one, several, or none may apply. A source works only if it has the right type (AC or DC), the right voltage, enough current, and fits the situation.</p>
   <div id="e2"></div>
   <div class="u q">
     <p><b>2.7</b> For load 6, why not use G?</p>
@@ -89,13 +89,13 @@ var SOURCES = [
   ["I", "Lab bench supply", "0–30 V DC, adjustable", "3 A", "Lab bench only"],
   ["J", "Wall outlet", "220 V AC, 50 Hz", "10 A (breaker)", ""]
 ];
-var LOADS = [
-  ["ESP32 dev board, on your desk", "5 V DC, 0.3 A"],
-  ["USB desk fan", "5 V DC, 0.8 A"],
-  ["LED strip", "12 V DC, 1.5 A"],
-  ["Doorbell chime", "12 V AC, 0.5 A"],
-  ["Electric fan", "220 V AC, 0.2 A"],
-  ["Toy car motor, rated 6 V (riding on the car)", "6 V DC, 0.8 A"]
+var LOADS = [                                   // [load, needs, the four sources offered]
+  ["ESP32 dev board, on your desk", "5 V DC, 0.3 A", "ACDE"],
+  ["USB desk fan", "5 V DC, 0.8 A", "ABCF"],
+  ["LED strip", "12 V DC, 1.5 A", "DEGH"],
+  ["Doorbell chime", "12 V AC, 0.5 A", "DEHJ"],
+  ["Electric fan", "220 V AC, 0.2 A", "BDIJ"],
+  ["Toy car motor, rated 6 V (riding on the car)", "6 V DC, 0.8 A", "FGHI"]
 ];
 var CONVS = [
   ["P", "Pololu D24V22F3", "https://www.pololu.com/product/2857/specs", "Buck", "4–36 V", "3.3 V", "2.6 A output (typical max, at 24 V input)"],
@@ -136,11 +136,14 @@ SOURCES.forEach(function (s) {
 
 LOADS.forEach(function (l, i) {
   var n = i + 1;
-  var chips = ids.map(function (id) {
-    return '<label class="chip"><input type="checkbox" data-k="e2.l' + n + '.' + id + '"><span>' + id + '</span></label>';
+  var choices = l[2].split("").map(function (id) {
+    var s = SOURCES[ids.indexOf(id)];
+    return '<label class="choice"><input type="checkbox" data-k="e2.l' + n + '.' + id + '"><span class="box"></span>' +
+      '<span class="id">' + id + '</span><span><b>' + s[1] + '</b><br>' + s[2] + ' · max ' + s[3] +
+      (s[4] ? ' · <span class="muted">' + s[4] + '</span>' : '') + '</span></label>';
   }).join("");
   document.getElementById("e2").appendChild(el("div", { "class": "u q" },
-    '<p><b>2.' + n + '</b> ' + l[0] + ' — <b>' + l[1] + '</b></p><div class="chips">' + chips + '</div>'));
+    '<p><b>2.' + n + '</b> ' + l[0] + ' — needs <b>' + l[1] + '</b>. Which of these sources work?</p><div class="choices">' + choices + '</div>'));
 });
 
 CONVS.forEach(function (c) {

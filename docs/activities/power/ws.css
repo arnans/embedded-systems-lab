@@ -67,6 +67,17 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .chip span { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--input); font-weight: 600; }
 
+.choices { display: grid; gap: 6px; }
+.choice { position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; min-height: 44px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--input); cursor: pointer; font-size: .95rem; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice .box { flex: none; width: 22px; height: 22px; margin-top: 3px; border: 2px solid var(--muted); border-radius: 5px; }
+.choice input:checked ~ .box { background: var(--accent); border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--input); }
+.choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.choice input:checked ~ .box { box-shadow: inset 0 0 0 3px var(--accent-soft); }
+.choice input:focus-visible ~ .box { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .f { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
 .f select, .f input { color: var(--fg); }
