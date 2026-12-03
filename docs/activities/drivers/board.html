@@ -40,7 +40,7 @@
 <div class="pace" id="pace"></div>
 <div id="board"></div>
 </main>
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 var tree = {}, es = null;
 var dayInput = document.getElementById("day");
@@ -122,7 +122,7 @@ function render() {
     board.appendChild(tiles);
   });
   document.getElementById("pace").innerHTML = Object.keys(EX_NAMES).map(function (k) {
-    return '<div><span class="muted">' + EX_NAMES[k] + '</span><br><b>' + pace[k].f + '</b> done<br><b>' + pace[k].c + '</b> correct' + bar(pace[k].f, pace[k].c, part) + '</div>';
+    return '<div><span class="muted">' + EX_NAMES[k] + '</span><br><b>' + pace[k].f + '</b> all fields filled<br><b>' + pace[k].c + '</b> correct' + bar(pace[k].f, pace[k].c, part) + '</div>';
   }).join("");
   document.getElementById("sum").innerHTML =
     '<div><span class="big">' + part + '</span> / ' + total + '<br><span class="muted">groups participating</span></div>' +

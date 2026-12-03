@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Choosing Drivers Quiz</title>
 <link rel="stylesheet" href="../power/ws.css">
-<link rel="stylesheet" href="drivers.css">
+<link rel="stylesheet" href="drivers.css?v=3">
 </head>
 <body>
 <header class="bar">
@@ -16,15 +16,21 @@
   <nav class="nav" id="nav" aria-label="Questions"></nav>
 </header>
 
+<a class="ohm-bubble" href="https://matthew.cmu.ac.th/assistant/ccf915e7-e1f6-4a60-9d86-9b43803ea5fb"
+   target="_blank" rel="noopener noreferrer" aria-label="Ask Ohm on Matthew (opens in a new tab)">
+  <img src="ohm-avatar.jpg" width="60" height="60" alt="">
+  <span>Ask Ohm</span>
+</a>
+
 <main>
 <h1>Choosing drivers</h1>
 <p class="lead">Work as a pair. Pick your lab group above. Answer each question when the lecture reaches it, then tap <b>Check</b>. Answers are saved on this phone.</p>
 <div class="note">
-  <b>The main load:</b> a solenoid valve, <span class="nb"><b>12 V DC, 0.6 A</b></span>. It is switched from an ESP32 GPIO pin: <span class="nb">3.3 V</span>, <span class="nb">about 20 mA</span> at most.
+  <b>The main load:</b> a solenoid valve, <span class="nb"><b>12 V DC, 0.6 A</b></span>. Assume a nominal <span class="nb">3.3 V</span> GPIO and a <span class="nb">20 mA</span> base-drive budget. Use the stated minimum GPIO high for the MOSFET questions.
   <ul class="tight">
     <li>Read every value from the linked datasheet.</li>
-    <li>Use the guaranteed <b>max</b> or <b>min</b>, never the typical value.</li>
-    <li>If a table lists several test currents, use the nearest one <b>at or above</b> the load current.</li>
+    <li>Use the <b>max</b> or <b>min</b> requested by the question and read the conditions for that row.</li>
+    <li>Use the assumptions in each question for estimates. Verify current, drive, and cooling at the actual operating point.</li>
   </ul>
 </div>
 
@@ -34,11 +40,19 @@
   <p id="saved" class="muted">Saved on this phone.</p>
   <button id="clear" type="button" class="ghost">Clear all answers</button>
 </footer>
+<details class="credits muted"><summary>Image credits</summary>
+  <ul class="tight">
+    <li>Electric fan: <a href="https://commons.wikimedia.org/wiki/File:Fan_series.jpg">“Fan series”</a> by Khindmis, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>, cropped.</li>
+    <li>Doorbell: <a href="https://commons.wikimedia.org/wiki/File:Grothe_Colonia_4400_-_electric_doorbell-4615.jpg">“Grothe Colonia 4400”</a> by Raimond Spekking, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, resized with the background extended.</li>
+    <li>Solenoid valve, LED strip and 2N3904: SparkFun Electronics product photos (<a href="https://www.sparkfun.com/12v-solenoid-valve-3-4.html">valve</a>, <a href="https://www.sparkfun.com/led-rgb-strip-bare-1m.html">strip</a>, <a href="https://www.sparkfun.com/products/521">2N3904</a>), backgrounds edited.</li>
+    <li>2SD596, BD681, KSD1691, IRLML6344 and IRLB8721: pictures from the linked datasheets, labels removed.</li>
+  </ul>
+</details>
 <p class="ai muted"><b>AI declaration.</b> This exercise was created with Claude Opus 5.5 under the author's direction. The author has checked its content and layout.</p>
 </main>
 
-<script src="config.js"></script>
-<script src="questions.js"></script>
+<script src="config.js?v=2"></script>
+<script src="questions.js?v=3"></script>
 <script>
 /* ---------- render ---------- */
 function el(tag, attrs, html) {
@@ -73,7 +87,11 @@ QUESTIONS.forEach(function (q, i) {
     var head = '<b>' + n + '.' + (j + 1) + '</b> ' + p.title +
       (p.ds ? ' · <a class="ds" href="' + p.ds + '" target="_blank" rel="noopener">datasheet ↗</a>' : '') +
       (p.needs ? '<span class="needs">' + p.needs + '</span>' : '');
-    html += '<div class="q"><div class="part-h">' + head + '</div>' + (p.body || "") +
+    var pics = (p.img || []).map(function (k) {
+      return '<img class="dev" src="img/' + k + '.jpg" width="88" height="88" loading="lazy" alt="' + IMG[k] + '">';
+    }).join("");
+    html += '<div class="q"><div class="part-h' + (pics ? ' pic' : '') + '">' + (pics && '<span class="devs">' + pics + '</span>') +
+      '<span class="part-t">' + head + '</span></div>' + (p.body || "") +
       '<div class="grid pair">' + p.fields.map(function (f) { return fieldHtml(q.id + "." + p.id + "." + f.k, f); }).join("") + '</div></div>';
   });
   html += '<div class="act"><button type="button" class="btn" data-check="' + q.id + '">Check</button>' +
@@ -100,6 +118,7 @@ try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store =
 store.f = store.f || {};                        // answers
 store.m = store.m || {};                        // checked marks: key -> 1 right, 0 wrong
 store.n = store.n || {};                        // checks that found a wrong answer, per question
+store.lastWrong = store.lastWrong || {};        // last checked wrong answer set, per question
 store.s = store.s || {};                        // answers shown, per question
 if (!store.dev) store.dev = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, "x");
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
@@ -169,7 +188,15 @@ function check(q) {
     store.m[k] = isRight(k) ? 1 : 0;
     if (!store.m[k]) wrong = true;
   });
-  if (wrong) store.n[q] = (store.n[q] || 0) + 1;
+  if (wrong) {
+    var answers = JSON.stringify(ks.map(function (k) {
+      return has(k) ? String(store.f[k]).trim() : "";
+    }));
+    if (store.lastWrong[q] !== answers) {
+      store.n[q] = (store.n[q] || 0) + 1;
+      store.lastWrong[q] = answers;
+    }
+  }
   persist();
   paint(q);
   if (!ks.some(has)) document.getElementById(q).querySelector(".res").textContent = "Answer something first.";
@@ -195,7 +222,7 @@ document.addEventListener("change", onField);
 
 document.getElementById("clear").addEventListener("click", function () {
   if (!confirm("Clear every answer on this phone?")) return;
-  store.f = {}; store.m = {}; store.n = {}; store.s = {};
+  store.f = {}; store.m = {}; store.n = {}; store.lastWrong = {}; store.s = {};
   persist();
   location.reload();
 });
