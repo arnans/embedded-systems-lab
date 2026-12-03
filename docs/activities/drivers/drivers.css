@@ -1,0 +1,37 @@
+/* additions to ../power/ws.css */
+:root { --ok: #1f6f3f; --ok-soft: #e2f2e6; --bad: #b3412e; --bad-soft: #fbe9e5; }
+@media (prefers-color-scheme: dark) {
+  :root { --ok: #7bd397; --ok-soft: #1b3324; --bad: #f08a76; --bad-soft: #3a211c; }
+}
+section { scroll-margin-top: 140px; }
+.nav { display: flex; gap: 4px; flex: 1 0 100%; padding-bottom: 2px; }
+.nav a { flex: 1 1 0; min-width: 0; text-align: center; min-height: 36px; line-height: 34px; border: 1px solid var(--line);
+  border-radius: 8px; text-decoration: none; color: var(--fg); background: var(--card); font-weight: 600; }
+.nav a.part { background: var(--input); }
+.nav a.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.part-h { font-size: 1rem; margin: 0 0 8px; }
+.part-h .ds { display: inline-block; padding: 6px 0; white-space: nowrap; }
+.q p.muted { margin: 0 0 8px; }
+.grid.pair { grid-template-columns: 1fr 1fr; }
+.grid.pair .f.wide { grid-column: 1 / -1; }
+.formula { display: block; margin: 6px 0; font-weight: 600; }
+.f .seg span { color: var(--fg); min-width: 60px; }
+.f .seg input:checked + span { color: var(--bg); }
+.msg { display: none; font-size: .9rem; line-height: 1.35; color: var(--bad); }
+.u.ok .msg, .u.bad .msg { display: block; }
+.u.ok .msg { color: var(--ok); }
+.u.ok input[type=text], .u.ok select, .u.ok .seg { border-color: var(--ok); background: var(--ok-soft); }
+.u.bad input[type=text], .u.bad select, .u.bad .seg { border-color: var(--bad); background: var(--bad-soft); }
+.act { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 10px 0; }
+.btn { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 8px;
+  background: var(--accent); color: var(--bg); cursor: pointer; }
+.ghost { cursor: pointer; }
+.act .ghost { color: var(--accent); }
+.res { font-size: .95rem; }
+.why { margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: var(--ok-soft); }
+.why p { margin: 0 0 6px; }
+.why p:last-child { margin: 0; }
+.why table { border-collapse: collapse; margin: 0 0 8px; font-size: .95rem; }
+.why td { padding: 2px 12px 2px 0; vertical-align: top; }
+.npn { display: block; width: 100%; max-width: 250px; margin: 0 auto 8px; color: var(--fg); }
+.npn text { fill: var(--accent); font: 700 20px system-ui, sans-serif; }

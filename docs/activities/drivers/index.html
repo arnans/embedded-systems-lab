@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing Drivers Quiz</title>
+<link rel="stylesheet" href="../power/ws.css">
+<link rel="stylesheet" href="drivers.css">
+</head>
+<body>
+<header class="bar">
+  <label class="grp">Lab group
+    <select id="group"><option value="">— pick —</option></select>
+  </label>
+  <span id="status" class="status off">● not connected</span>
+  <nav class="nav" id="nav" aria-label="Questions"></nav>
+</header>
+
+<main>
+<h1>Choosing drivers</h1>
+<p class="lead">Work as a pair. Pick your lab group above. Answer each question when the lecture reaches it, then tap <b>Check</b>. Answers are saved on this phone.</p>
+<div class="note">
+  <b>The main load:</b> a solenoid valve, <span class="nb"><b>12 V DC, 0.6 A</b></span>. It is switched from an ESP32 GPIO pin: <span class="nb">3.3 V</span>, <span class="nb">about 20 mA</span> at most.
+  <ul class="tight">
+    <li>Read every value from the linked datasheet.</li>
+    <li>Use the guaranteed <b>max</b> or <b>min</b>, never the typical value.</li>
+    <li>If a table lists several test currents, use the nearest one <b>at or above</b> the load current.</li>
+  </ul>
+</div>
+
+<div id="quiz"></div>
+
+<footer>
+  <p id="saved" class="muted">Saved on this phone.</p>
+  <button id="clear" type="button" class="ghost">Clear all answers</button>
+</footer>
+<p class="ai muted"><b>AI declaration.</b> This exercise was created with Claude Opus 5.5 under the author's direction. The author has checked its content and layout.</p>
+</main>
+
+<script src="config.js"></script>
+<script src="questions.js"></script>
+<script>
+/* ---------- render ---------- */
+function el(tag, attrs, html) {
+  var e = document.createElement(tag);
+  for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+var FIELD = {};                                 // "q3.a.v" -> field definition
+function fieldHtml(key, f) {
+  FIELD[key] = f;
+  var input;
+  if (f.seg) {
+    input = '<span class="seg">' + f.seg.map(function (o) {
+      return '<label><input type="radio" name="' + key + '" data-k="' + key + '" value="' + o + '"><span>' + o + '</span></label>';
+    }).join("") + '</span>';
+  } else if (f.opts) {
+    input = '<select data-k="' + key + '"><option value="">— choose —</option>' + f.opts.map(function (o) {
+      return '<option value="' + o + '">' + o + (f.unit ? " " + f.unit : "") + '</option>';
+    }).join("") + '</select>';
+  } else {
+    input = '<span class="unit"><input type="text" inputmode="decimal" autocomplete="off" data-k="' + key + '"> ' + f.unit + '</span>';
+  }
+  var tag = f.seg ? "div" : "label";            // radios carry their own labels
+  return '<' + tag + ' class="u f' + (f.wide ? ' wide' : '') + '" data-u="' + key + '"><span>' + f.label + '</span>' + input +
+    '<span class="msg" aria-live="polite"></span></' + tag + '>';
+}
+QUESTIONS.forEach(function (q, i) {
+  var n = i + 1;
+  var html = '<h2><span class="num">' + n + '</span> ' + q.title + '</h2>' + (q.intro || "");
+  q.parts.forEach(function (p, j) {
+    var head = '<b>' + n + '.' + (j + 1) + '</b> ' + p.title +
+      (p.ds ? ' · <a class="ds" href="' + p.ds + '" target="_blank" rel="noopener">datasheet ↗</a>' : '') +
+      (p.needs ? '<span class="needs">' + p.needs + '</span>' : '');
+    html += '<div class="q"><div class="part-h">' + head + '</div>' + (p.body || "") +
+      '<div class="grid pair">' + p.fields.map(function (f) { return fieldHtml(q.id + "." + p.id + "." + f.k, f); }).join("") + '</div></div>';
+  });
+  html += '<div class="act"><button type="button" class="btn" data-check="' + q.id + '">Check</button>' +
+    '<button type="button" class="ghost" data-show="' + q.id + '" hidden>Show answers</button><span class="res" aria-live="polite"></span></div>' +
+    '<div class="why" hidden></div>';
+  document.getElementById("quiz").appendChild(el("section", { "data-ex": q.id, id: q.id }, html));
+  document.getElementById("nav").appendChild(el("a", { href: "#" + q.id, "data-nav": q.id, title: q.title }, String(n)));
+});
+
+var groupSel = document.getElementById("group");
+GROUPS.forEach(function (g) {
+  var og = el("optgroup", { label: g.label });
+  for (var i = 1; i <= g.n; i++) {
+    var name = g.prefix + (i < 10 ? "0" : "") + i;
+    og.appendChild(el("option", { value: name }, name));
+  }
+  groupSel.appendChild(og);
+});
+
+/* ---------- storage ---------- */
+var KEY = "es-ws." + ACTIVITY + ".v1";
+var store;
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
+store.f = store.f || {};                        // answers
+store.m = store.m || {};                        // checked marks: key -> 1 right, 0 wrong
+store.n = store.n || {};                        // checks that found a wrong answer, per question
+store.s = store.s || {};                        // answers shown, per question
+if (!store.dev) store.dev = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, "x");
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+document.querySelectorAll("[data-k]").forEach(function (f) {
+  var v = store.f[f.getAttribute("data-k")];
+  if (f.type === "radio") f.checked = v === f.value;
+  else if (v !== undefined) f.value = v;
+});
+if (store.group) groupSel.value = store.group;
+
+/* ---------- checking ---------- */
+function num(v) {
+  var m = String(v).replace(/\s/g, "").replace(",", ".").match(/^-?(\d+\.?\d*|\.\d+)/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+function near(a, b, tol) { return Math.abs(a - b) <= Math.abs(b) * (tol || 0.005) + 1e-9; }
+function has(k) { var v = store.f[k]; return v !== undefined && String(v).trim() !== ""; }
+function isRight(k) {
+  var f = FIELD[k], v = store.f[k];
+  if (f.seg || f.opts) return v === String(f.ans);
+  return near(num(v), f.ans, f.tol);
+}
+function hint(k) {
+  var f = FIELD[k], v = num(store.f[k]);
+  if (!f.seg && !f.opts) {
+    if (isNaN(v)) return "Enter a number.";
+    for (var i = 0; i < (f.traps || []).length; i++) if (near(v, f.traps[i][0], 0.03)) return f.traps[i][1];
+    if (f.unit && (near(v, f.ans * 1000, 0.05) || near(v, f.ans / 1000, 0.05))) return "Check the unit: this box is in " + f.unit + ".";
+  }
+  return f.hint;
+}
+function keysOf(q) { return Object.keys(FIELD).filter(function (k) { return k.indexOf(q + ".") === 0; }); }
+function paint(q) {
+  var sec = document.getElementById(q), ks = keysOf(q), right = 0, filled = 0;
+  ks.forEach(function (k) {
+    var u = sec.querySelector('[data-u="' + k + '"]'), m = store.m[k];
+    if (has(k)) filled++;
+    if (m === 1) right++;
+    u.classList.toggle("ok", m === 1);
+    u.classList.toggle("bad", m === 0);
+    u.querySelector(".msg").textContent = m === 1 ? "✓" : m === 0 ? "✗ " + hint(k) : "";
+  });
+  var all = right === ks.length, open = all || !!store.s[q], why = sec.querySelector(".why");
+  why.hidden = !open;
+  if (open) {
+    var qi = QUESTIONS.map(function (x) { return x.id; }).indexOf(q), def = QUESTIONS[qi];
+    var tbl = all ? "" : "<table>" + def.parts.map(function (p, j) {
+      return p.fields.map(function (f) {
+        return "<tr><td>" + (qi + 1) + "." + (j + 1) + "</td><td>" + f.label + "</td><td><b>" + f.ans + (f.unit ? " " + f.unit : "") + "</b></td></tr>";
+      }).join("");
+    }).join("") + "</table>";
+    why.innerHTML = tbl + def.why;
+  }
+  sec.querySelector("[data-show]").hidden = open || !(store.n[q] >= 2);
+  var checked = ks.some(function (k) { return store.m[k] !== undefined; });
+  sec.querySelector(".res").textContent = !checked ? "" : all ? "✓ All correct" :
+    right + " of " + ks.length + " correct" + (filled < ks.length ? " · " + (ks.length - filled) + " still empty" : "");
+  var nav = document.querySelector('[data-nav="' + q + '"]');
+  nav.classList.toggle("ok", all);
+  nav.classList.toggle("part", !all && filled > 0);
+}
+function check(q) {
+  var wrong = false, ks = keysOf(q);
+  ks.forEach(function (k) {
+    if (!has(k)) { delete store.m[k]; return; }
+    store.m[k] = isRight(k) ? 1 : 0;
+    if (!store.m[k]) wrong = true;
+  });
+  if (wrong) store.n[q] = (store.n[q] || 0) + 1;
+  persist();
+  paint(q);
+  if (!ks.some(has)) document.getElementById(q).querySelector(".res").textContent = "Answer something first.";
+  pushSoon();
+}
+document.addEventListener("click", function (e) {
+  var t = e.target, c = t.getAttribute && t.getAttribute("data-check"), s = t.getAttribute && t.getAttribute("data-show");
+  if (c) check(c);
+  if (s) { store.s[s] = 1; persist(); paint(s); }
+});
+function onField(e) {
+  var f = e.target, k = f.getAttribute && f.getAttribute("data-k");
+  if (!k || (f.type === "radio" && !f.checked)) return;
+  if (store.f[k] === f.value) return;           // "change" after "input": nothing new
+  store.f[k] = f.value;
+  delete store.m[k];                            // an edited answer needs checking again
+  persist();
+  paint(k.split(".")[0]);
+  pushSoon();
+}
+document.addEventListener("input", onField);
+document.addEventListener("change", onField);
+
+document.getElementById("clear").addEventListener("click", function () {
+  if (!confirm("Clear every answer on this phone?")) return;
+  store.f = {}; store.m = {}; store.n = {}; store.s = {};
+  persist();
+  location.reload();
+});
+
+/* ---------- progress ---------- */
+function summarize() {
+  var ex = {};
+  QUESTIONS.forEach(function (q) {
+    var ks = keysOf(q.id);
+    ex[q.id] = { f: ks.filter(has).length, t: ks.length, c: ks.filter(function (k) { return store.m[k] === 1; }).length };
+  });
+  return ex;
+}
+function today() {
+  var d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+var statusEl = document.getElementById("status");
+function setStatus(cls, text) { statusEl.className = "status " + cls; statusEl.textContent = "● " + text; }
+
+var timer = null;
+var PREVIEW = /[?&]preview\b/.test(location.search);   // index.html?preview sends nothing to the board
+function pushSoon() { clearTimeout(timer); timer = setTimeout(pushNow, 1200); }
+function url(group) { return DB + "/es/" + ACTIVITY + "/" + today() + "/" + group + "/" + store.dev + ".json"; }
+function pushNow() {
+  var g = store.group;
+  document.querySelector(".bar").classList.toggle("need", !g && !PREVIEW);
+  if (PREVIEW) { setStatus("off", "preview · nothing is sent"); return; }
+  if (!g) { setStatus("err", "pick your lab group first"); return; }
+  var doc = { group: g, dev: store.dev, ts: Date.now(), ex: summarize() };
+  fetch(url(g), { method: "PUT", body: JSON.stringify(doc) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); setStatus("on", "connected · " + g); })
+    .catch(function () { setStatus("err", "offline · answers still saved"); });
+}
+groupSel.addEventListener("change", function () {
+  var old = store.group, g = groupSel.value;
+  if (old && old !== g && !PREVIEW) fetch(url(old), { method: "DELETE" }).catch(function () {});
+  store.group = g || undefined;
+  persist();
+  pushNow();
+});
+
+QUESTIONS.forEach(function (q) { paint(q.id); });
+pushNow();
+document.addEventListener("visibilitychange", function () { if (!document.hidden) pushSoon(); });
+window.addEventListener("online", pushSoon);
+</script>
+</body>
+</html>
