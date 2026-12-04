@@ -1,434 +1,401 @@
-﻿# การสื่อสารไร้สายสำหรับสมองกลฝังตัวผ่าน MQTT
+﻿# Lab 5 การสื่อสารไร้สายสำหรับสมองกลฝังตัวผ่าน MQTT
 
-## การส่งงาน ###
+## จุดประสงค์
 
-- ให้ส่ง Video ความยาวไม่เกิน 1 นาที แสดงการทำงานของ Dashboard ที่สามารถควบคุม ESP32 ได้
-- อภิปรายความรู้ที่ได้รับจากปฏิบัติการนี้
+* อธิบายหลักการ publish และ subscribe ผ่าน MQTT Broker ได้
+* เขียนโปรแกรมให้ ESP32 รับและส่งค่าผ่าน MQTT ได้
+* สร้าง Dashboard เพื่อแสดงค่าและควบคุม ESP32 ได้
 
+## สารบัญ
 
-## Table of Contents
-- [การสื่อสารไร้สายสำหรับสมองกลฝังตัวผ่าน MQTT](#การสื่อสารไร้สายสำหรับสมองกลฝังตัวผ่าน-mqtt)
-- [1. ทดลองศึกษาการทำงานของ MQTT](#1-ทดลองศึกษาการทำงานของ-mqtt)
-  - [หลักการของ MQTT Broker, การ publish และ การ Subscribe](#หลักการของ-mqtt-broker-การ-publish-และ-การ-subscribe)
-  - [การทดลอง](#การทดลอง)
-    - [ทดลอง subscribe topic ใน Web Client](#ทดลอง-subscribe-topic-ใน-web-client)
-    - [ทดลอง publish ไปยัง topic ใน Web Client](#ทดลอง-publish-ไปยัง-topic-ใน-web-client)
-  - [โจทย์](#โจทย์)
-  - [ประเด็นการเรียนรู้](#ประเด็นการเรียนรู้)
-- [2. การต่อ ESP32 เข้ากับระบบเครือข่าย](#2-การต่อ-esp32-เข้ากับระบบเครือข่าย)
-  - [การทดลอง 2 เชื่อมต่อ ESP32 เข้ากับ WiFi](#การทดลอง-2-เชื่อมต่อ-esp32-เข้ากับ-wifi)
-- [3. เขียนโปรแกรมสมองกลฝังตัวเพื่อรับและส่งค่าผ่าน MQTT](#3-เขียนโปรแกรมสมองกลฝังตัวเพื่อรับและส่งค่าผ่าน-mqtt)
-  - [3.1 ติดตั้ง MQTT library ให้กับ Arduino IDE](#31-ติดตั้ง-mqtt-library-ให้กับ-arduino-ide)
-  - [3.2 รวบรวมข้อมูลเกี่ยวกับ MQTT Broker เพื่อใช้ในโปรแกรม](#32-รวบรวมข้อมูลเกี่ยวกับ-mqtt-broker-เพื่อใช้ในโปรแกรม)
-  - [3.3 ทดลองเขียนโปรแกรม เพื่อให้ ESP32 สามารถ Publish และ Subscribe MQTT ได้](#33-ทดลองเขียนโปรแกรม-เพื่อให้-esp32-สามารถ-publish-และ-subscribe-mqtt-ได้)
-  - [3.4 การทดลอง](#34-การทดลอง)
-    - [A. รายงานสถานะปุ่ม](#a-รายงานสถานะปุ่ม)
-    - [B. ควบคุมไฟ LED จาก Web Client](#b-ควบคุมไฟ-led-จาก-web-client)
-  - [ประเด็นการเรียนรู้](#ประเด็นการเรียนรู้-1)
-- [4. การสร้าง MQTT Dashboard](#4-การสร้าง-mqtt-dashboard)
-  - [4.1 เข้าใช้งาน MQTT Tiles และเชื่อมต่อ MQTT](#41-เข้าใช้งาน-mqtt-tiles-และเชื่อมต่อ-mqtt)
-  - [4.2 ทดลองสร้าง Dashboard เพื่อแสดงค่าจาก ESP32](#42-ทดลองสร้าง-dashboard-เพื่อแสดงค่าจาก-esp32)
-  - [4.3 เพิ่ม Widget ควบคุมการทำงานของ ESP32](#43-เพิ่ม-widget-ควบคุมการทำงานของ-esp32)
-  - [ประเด็นการเรียนรู้](#ประเด็นการเรียนรู้-2)
+- [อุปกรณ์ที่ใช้](#อุปกรณ์ที่ใช้)
+- [Lab 5.1 ทดลองศึกษาการทำงานของ MQTT](#lab-51-ทดลองศึกษาการทำงานของ-mqtt)
+    - [MQTT Broker, Publisher และ Subscriber](#mqtt-broker-publisher-และ-subscriber)
+    - [MQTT Topic](#mqtt-topic)
+    - [เชื่อม Web Client เข้ากับ MQTT Broker](#เชื่อม-web-client-เข้ากับ-mqtt-broker)
+    - [โจทย์](#โจทย์)
+    - [คำถามท้ายการทดลอง](#คำถามท้ายการทดลอง)
+- [Lab 5.2 การต่อ ESP32 เข้ากับเครือข่าย Wi-Fi](#lab-52-การต่อ-esp32-เข้ากับเครือข่าย-wi-fi)
+    - [เลือกเครือข่าย](#เลือกเครือข่าย)
+    - [ถ้าเชื่อมต่อ Wi-Fi ไม่ได้](#ถ้าเชื่อมต่อ-wi-fi-ไม่ได้)
+- [Lab 5.3 เขียนโปรแกรมรับและส่งค่าผ่าน MQTT](#lab-53-เขียนโปรแกรมรับและส่งค่าผ่าน-mqtt)
+    - [ติดตั้ง MQTT Library](#ติดตั้ง-mqtt-library)
+    - [ข้อมูลของ MQTT Broker](#ข้อมูลของ-mqtt-broker)
+    - [โปรแกรมตัวอย่าง](#โปรแกรมตัวอย่าง)
+    - [โจทย์](#โจทย์-1)
+    - [คำถามท้ายการทดลอง](#คำถามท้ายการทดลอง-1)
+- [Lab 5.4 การสร้าง MQTT Dashboard](#lab-54-การสร้าง-mqtt-dashboard)
+    - [เชื่อม MQTT Tiles เข้ากับ MQTT Broker](#เชื่อม-mqtt-tiles-เข้ากับ-mqtt-broker)
+    - [แสดงค่าจาก ESP32](#แสดงค่าจาก-esp32)
+    - [ควบคุม ESP32](#ควบคุม-esp32)
+- [สิ่งที่ต้องส่ง](#สิ่งที่ต้องส่ง)
 
+## อุปกรณ์ที่ใช้
 
-## 1. ทดลองศึกษาการทำงานของ MQTT
+* บอร์ด ESP32 เบรดบอร์ด และ Arduino IDE ตาม[คู่มือการเตรียมอุปกรณ์และโปรแกรม](1%20MCU%20Setup.md)
+* ปุ่มกดและ LED พร้อมตัวต้านทาน เหมือนใน [Lab 1C](1C%20MCU%20breadboard%20circuit.md#13-ควบคุม-led-ด้วยปุ่มกด)
+* Wi-Fi 2.4 GHz ที่ต่ออินเทอร์เน็ตได้
 
-![](images/mqtt-infrastructure.png)
+---
 
-> ภาพแสดงโครงสร้างพื้นฐานของการสื่อสารด้วย MQTT
+## Lab 5.1 ทดลองศึกษาการทำงานของ MQTT
 
-### หลักการของ MQTT Broker, การ publish และ การ Subscribe
+![โครงสร้างพื้นฐานของการสื่อสารด้วย MQTT](images/mqtt-infrastructure.png)
 
-MQTT (Message Queuing Telemetry Transport) เป็นแนวทางการสื่อสารระหว่างอุปกรณ์ที่ได้รับความนิยมอย่างสูงโดยเฉพาะกับงานด้าน IoT (Internet of Things) ที่ส่วนประกอบสำคัญคือ
+> โครงสร้างพื้นฐานของการสื่อสารด้วย MQTT
 
-  1. **MQTT Broker** — ทำให้ที่เป็น server ตัวกลางในการรับส่งข้อมูลระหว่างต้นทางกับปลายทาง
-  2. **Publisher** — คืออุปกรณ์ที่ส่งค่าผ่านทาง MQTT
-  3. **Subscriber** — คืออุปกรณ์ที่รับค่าจาก MQTT
+### MQTT Broker, Publisher และ Subscriber
 
+MQTT (Message Queuing Telemetry Transport) เป็นแนวทางการสื่อสารระหว่างอุปกรณ์ที่นิยมใช้ในงาน IoT (Internet of Things) มีส่วนประกอบสำคัญคือ
 
+1. **MQTT Broker** ทำหน้าที่เป็น server ตัวกลางรับส่งข้อมูลระหว่างต้นทางกับปลายทาง
+2. **Publisher** คืออุปกรณ์ที่ส่งค่าผ่าน MQTT
+3. **Subscriber** คืออุปกรณ์ที่รับค่าจาก MQTT
 
-เช่น หากต้องการเฝ้าติดตามระดับฝุ่นควัน PM2.5 ในเมือง โดยมีเซ็นเซอร์กระจายอยู่ตามจุดต่างๆ ของเมืองนั้น สมองกลที่ต่ออยู่กับเซ็นเซอร์จะทำหน้าที่เป็น Publisher ทำการ publish ค่าฝุ่นที่วัดได้ไปยัง MQTT Broker โดยหากต้องการบันทึกข้อมูลนี้ลงฐานข้อมูล เครื่องคอมพิวเตอร์ที่ต่อฐานข้อมูลอยู่ก็จะ Subscribe ค่านี้จาก MQTT Broker เพื่อให้ Broker ส่งต่อข้อมูลให้ทุกครั้งที่เซ็นเซอร์ส่งค่ามา เป็นต้น
+เช่น ในระบบเฝ้าติดตามฝุ่น PM2.5 สมองกลที่ต่อกับเซ็นเซอร์จะเป็น Publisher ส่งค่าฝุ่นไปยัง Broker ส่วนคอมพิวเตอร์ที่บันทึกข้อมูลลงฐานข้อมูลจะ subscribe ค่านี้ไว้ แล้ว Broker จะส่งข้อมูลต่อให้ทุกครั้งที่มีค่าใหม่
 
-หมายเหตุ อุปกรณ์หนึ่ง ๆ อาจเป็นทั้ง Publisher และ Subscriber ก็ได้ เช่น หากเซ็นเซอร์วันฝุ่นมีการต่อสัญญาณไฟเตือนภัยไว้ด้วย คอมพิวเตอร์ศูนย์กลางก็สามารถ publish คำสั่งให้เปิดไฟเตือน โดยระบบสมองกลก็จะ subscribe เพื่อรับคำสั่งนั้น เป็นต้น
+อุปกรณ์หนึ่งเป็นทั้ง Publisher และ Subscriber ได้ เช่น ถ้าเซ็นเซอร์วัดฝุ่นมีไฟเตือนภัย สมองกลก็ subscribe เพื่อรอรับคำสั่งเปิดไฟจากคอมพิวเตอร์ศูนย์กลางได้ด้วย
 
-**MQTT Topic**
+### MQTT Topic
 
-การรับ-ส่งค่าผ่าน MQTT Broker จะทำผ่าน Topic ซึ่งสามารถแบ่งลำดับขั้นของหัวข้อได้ตามรูปแบบต่อไปนี้
+การรับส่งค่าทำผ่าน Topic ซึ่งแบ่งเป็นลำดับขั้นด้วยเครื่องหมาย `/` เช่น
 
-> topic/sub-topic1/sub-topic2/…
+```
+pm25/node1
+```
 
-หัวข้อแต่ละระดับจะถูกแบ่งด้วยเครื่องหมาย “/” เช่น ตัวอย่างฝุ่น PM2.5 ข้างต้นอาจ publish ไปยังหัวข้อที่ชื่อ
+ผู้รับต้อง subscribe ให้ตรงกับ Topic ที่ส่ง และใช้สัญลักษณ์แทนหลาย Topic ได้ดังนี้
 
-> pm25/node1
+- `#` แทนทุกระดับที่อยู่ถัดลงไป เช่น `pm25/#` รับทั้ง `pm25/node1` และ `pm25/node1/battery`
+- `+` แทนหนึ่งระดับ เช่น `pm25/+` รับ `pm25/node1` แต่ไม่รับ `pm25/node1/battery`
 
-โดยคอมพิวเตอร์ที่รับค่านี้ก็จะต้อง Subscribe หัวข้อเดียวกันนี้ด้วย โดยหากมีหลายหัวข้อในระดับเดียวกันก็สามารถใช้สัญลักษณ # เพื่อ subscribe ทุกหัวข้อในระดับนั้น ๆ ได้เช่น
+Topic ในใบงานนี้ขึ้นต้นด้วย `cmuembed` ตามด้วยชื่อกลุ่ม เช่น กลุ่ม Lab-Fri-35 ใช้ `fri35`
 
-> pm25/#
+| Topic | ใช้ทำอะไร |
+|---|---|
+| `cmuembed/fri35/chat` | ข้อความในโจทย์ Lab 5.1 |
+| `cmuembed/fri35/status` | ค่าที่ ESP32 ส่งออกมา |
+| `cmuembed/fri35/command` | คำสั่งที่ส่งไปให้ ESP32 |
 
-หากในระบบมีเซ็นเซอร์หลายโหนด เครื่องรับก็จะได้รับค่าจากทุกโหนด ขอเพียงให้แต่ละโหนดส่งมาใต้ Topic ที่ชื่อ pm25/
+> ⚠️ **เปลี่ยน `fri35` เป็นชื่อกลุ่มของตนเองทุกจุด** ถ้าใช้ Topic ซ้ำกัน กลุ่มอื่นจะเห็นข้อความและสั่งงานอุปกรณ์ของเราได้
+>
+> ถ้า Topic ในภาพหรือวิดีโอต่างจากใบงาน ให้ใช้ตามใบงาน
 
-### การทดลอง
+### เชื่อม Web Client เข้ากับ MQTT Broker
 
-[![Watch on YouTube](images/youtube-5aGjZjNFfmk.png)](https://www.youtube.com/watch?v=5aGjZjNFfmk)
+[![ดูวิดีโอบน YouTube](images/youtube-5aGjZjNFfmk.png)](https://www.youtube.com/watch?v=5aGjZjNFfmk)
 
-> YouTube Video - Click to play
+> วิดีโอประกอบ (คลิกที่ภาพเพื่อดูวิดีโอ)
 
-การทดลอง 1 เชื่อม Web Client เข้ากับ MQTT Server
+เปิด [HiveMQ Web Client](https://www.hivemq.com/demos/websocket-client/) แล้วกรอกข้อมูลดังนี้
 
-ให้จับคู่กับเพื่อน หรือใช้สองอุปกรณ์ในการส่งข้อความหากันผ่าน MQTT
+* **Host** test.mosquitto.org
+* **Port** 8081
+* **SSL** เลือก
+* **Username / Password** ไม่ต้องกรอก
+* **ClientID** ใช้ค่าที่ระบบกำหนดให้ ค่านี้ต้องไม่ซ้ำกับผู้ใช้อื่น
 
-![](images/mqtt-webclient.png)
+![การเชื่อมต่อ MQTT Broker ด้วย Web Client](images/mqtt-webclient.png)
 
-> ภาพแสดงการเชื่อมต่อ MQTT Broker โดยใช้ Web Client
+> การเชื่อมต่อ MQTT Broker ด้วย Web Client
 
-  * **MQTT Web Client** — เราจะใช้ MQTT Client ที่ชื่อ HiveMQ เพื่อทดลองรับ-ส่งข้อมูล  
-<http://www.hivemq.com/demos/websocket-client/>
-  * **MQTT Server** — ใน HiveMQ ให้กรอกข้อมูล MQTT Broker ดังนี้  
-Server: test.mosquitto.org  
-Port: 8081   
-SSL: Yes  
-Username/Password: ไม่ใช้  
-ClientID: ใช้ค่า default ที่ระบบกำหนดให้ ค่านี้ใช้ระบุ Client มีค่าเป็นอะไรก็ได้ โดยแต่ละ user จะต้องไม่ซ้ำกัน
+test.mosquitto.org เป็น Public Broker ที่ใช้ได้ฟรีโดยไม่ต้องระบุตัวตน เหมาะกับการทดสอบ ใครก็อ่านข้อความได้ จึงไม่ควรส่งข้อมูลส่วนตัว งานจริงควรตั้ง Broker เอง (เช่น Mosquitto) หรือใช้บริการบน cloud
 
+**ทดลอง subscribe** เพิ่ม Topic `cmuembed/fri35/#` เพื่อรับทุกข้อความของกลุ่ม
 
+![ตัวอย่างการ subscribe](images/mqtt-subscribe.png)
 
-test.mosquitto.org เป็น Public Broker สามารถเข้าใช้ได้ฟรี และไม่ต้องระบุตัวตน เหมาะกับการทดลองและทดสอบ แต่ในกรณีที่จะใช้งานจริง แนะนำให้เปิดบริการ MQTT Broker ของตนเอง (เช่น Mosquitto ซึ่งเป็น MQTT Server ที่นิยมสูงตัวหนึ่ง) โดยการติดตั้งในเครื่องของตน หรือหาใช้ Cloud Service
+> ตัวอย่างการ subscribe ในภาพใช้ `group1/#`
 
-### ทดลอง subscribe topic
+**ทดลอง publish** ส่งคำว่า `on` ไปยัง `cmuembed/fri35/chat` ข้อความจะปรากฏในช่อง Messages เพราะเรา subscribe ไว้แล้ว
 
-ใน Web Client ให้ลอง subscribe topic ที่กำหนดขึ้น เช่น group1/# เพื่อรับข้อความใด ๆ ที่ส่งมายัง topic “group1”
+![ตัวอย่างการ publish](images/mqtt-publish.png)
 
-![](images/mqtt-subscribe.png)
-
-> แสดงตัวอย่างการ subscribe
-
-### ทดลอง publish ไปยัง topic
-
-ใน Web Client ให้ลอง publish ค่าไปยัง topic ที่ subscribe ไว้ข้างต้น
-
-![](images/mqtt-publish.png)
-
-> แสดงตัวอย่างการ publish หาตัวเอง
-
-ในภาพแสดงการ Publish ไปยัง topic “group1/command” โดยมี payload คือคำว่า “on” และเนื่องจากมีการ subscribe topic “group1/#” ค่าที่ publish จึงแสดงในส่วนของ Messages ด้านล่างด้วย
+> ตัวอย่างการ publish ในภาพใช้ `group1/command`
 
 ### โจทย์
 
-  * ให้ใช้วิธีข้างต้นสร้าง Group Chat โดยให้หลาย ๆ คน (หรือหลาย ๆ device) ส่งข้อความเข้ามาใน Topic เดียวกัน
+สร้าง Group Chat โดยให้อย่างน้อยสองอุปกรณ์ส่งข้อความหากันที่ `cmuembed/fri35/chat`
 
+### คำถามท้ายการทดลอง
 
-
-### ประเด็นการเรียนรู้
-
-  * เข้าใจหลักการ publish และ subscribe
-  * เห็นข้อดีของการสื่อสารแบบนี้ — ทำไมเราไม่ส่งข้อมูลตรงจากต้นทางไปยังปลายทางเลย ทำไมต้องใช้ตัวกลาง วิธีนี้มีข้อดีอย่างไร ทำไมจึงนิยมใช้
-  * MQTT Client มีหลายหลายรูปแบบให้ใช้ — มีทั้งโปรแกรมสำเร็จรูป และมีทั้ง code library
-  * MQTT Server มีหลายรูปแบบเช่นกัน — สามารถใช้ Public Broker เช่นข้างต้นเพื่อทดสอบ แต่ถ้าจะใช้กับงานจริง ๆ ควรตั้ง server เอง หรือใช้บริการบน cloud
-
-
+1. ทำไมจึงส่งข้อมูลผ่านตัวกลางแทนการส่งตรงจากต้นทางไปปลายทาง วิธีนี้มีข้อดีอย่างไร
 
 ---
 
-## 2. การต่อ ESP32 เข้ากับระบบเครือข่าย
+## Lab 5.2 การต่อ ESP32 เข้ากับเครือข่าย Wi-Fi
 
-[![Watch on YouTube](images/youtube-DfKreqLxmOs.png)](https://www.youtube.com/watch?v=DfKreqLxmOs)
+[![ดูวิดีโอบน YouTube](images/youtube-DfKreqLxmOs.png)](https://www.youtube.com/watch?v=DfKreqLxmOs)
 
-> YouTube Video - Click to play
+> วิดีโอประกอบ (คลิกที่ภาพเพื่อดูวิดีโอ)
 
+ESP32 มี Wi-Fi ในตัว ใส่ SSID และ password ในโค้ดด้านล่าง อัปโหลด แล้วดูผลใน Serial Monitor (baud rate 9600)
 
-การทดลอง 2 เชื่อมต่อ ESP32 เข้ากับ Wifi
+```cpp
+#include <WiFi.h>
 
-ESP32 มี Wifi ในตัว ซึ่งสามารถเขียนโปรแกรมเพื่อต่อเข้ากับ Access Point ได้โดยง่ายดังโปรแกรมตัวอย่างต่อไปนี้
-    
-```c
-    #include <WiFi.h>  
-      
-    // Set to your network SSID/Password  
-    const char ssid[] = "SSID";  
-    const char pass[] = "Wifi Password";  
-      
-    WiFiClient net;  // creat the wifi object  
-      
-    void connect() {  
-      Serial.print("checking wifi...");  
-      while (WiFi.status() != WL_CONNECTED) {  
-        Serial.print(".");  
-        delay(1000);  
-      }  
-      
-      Serial.println("\nwifi connected!");  
-    }  
-      
-    void setup() {  
-      Serial.begin(9600);  
-      WiFi.begin(ssid, pass);  
-      
-      connect();  
-    }  
-      
-    void loop() {  
-    // Your main code goes here  
-    }
+// Set to your network SSID/Password
+const char ssid[] = "SSID";
+const char pass[] = "WIFI_PASSWORD";
+
+WiFiClient net;  // create the WiFi object
+
+void connect() {
+  Serial.print("checking wifi...");
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.print(".");
+    delay(1000);
+  }
+
+  Serial.println("\nwifi connected!");
+}
+
+void setup() {
+  Serial.begin(9600);
+  WiFi.begin(ssid, pass);
+
+  connect();
+}
+
+void loop() {
+  // Your main code goes here
+}
 ```
 
-การใช้งาน Code ข้างต้นจะต้องรู้ SSID และ Password ของ Wifi ที่ประสงค์ใช้ ซึ่ง Wifi ในองค์กรเช่นมหาวิทยาลัย มักต้องมีการ login ด้วยบัญชีผู้ใช้ก่อนเสมอ จะไม่สามารถใช้งานกับ ESP32 ด้วยวิธีข้างต้นได้ ทางแก้ไขคือ
+### เลือกเครือข่าย
 
-  1. ใช้ Mobile hotspot จากโทรศัพท์ — มักเป็นวิธีที่ง่ายที่สุดสำหรับการทดลอง แต่อาจไม่เหมาะกับการใช้งานจริง
-  2. ใช้ wifi สำหรับอุปกรณ์ IoT — มหาวิทยาลัยเชียงใหม่มี wifi ชื่อ @JumboPlusIoT ให้ใช้งาน โดยนักศึกษาจะต้องลงทะเบียน [รหัส MAC Address](https://randomnerdtutorials.com/get-change-esp32-esp8266-mac-address-arduino) ของอุปกรณ์ และกำหนด wifi password ก่อน จาก Web Site ต่อไปนี้
+Wi-Fi ขององค์กรที่ต้อง login ด้วยบัญชีผู้ใช้ ใช้กับโค้ดนี้ไม่ได้ ให้เลือกวิธีใดวิธีหนึ่ง
 
-      [<https://jumbo-iot.cmu.ac.th/>](https://jumbo-iot.cmu.ac.th/)
+1. **Mobile hotspot จากโทรศัพท์** เป็นวิธีที่ง่ายที่สุดสำหรับการทดลอง
+2. **@JumboPlusIoT** ซึ่งเป็น Wi-Fi ของมหาวิทยาลัยสำหรับอุปกรณ์ IoT ให้ลงทะเบียน MAC Address ของบอร์ด ([ดูวิธีอ่านค่า](https://randomnerdtutorials.com/get-change-esp32-esp8266-mac-address-arduino/)) และตั้ง password ที่ <https://jumbo-iot.cmu.ac.th/> เว็บนี้เปิดได้จากเครือข่ายของมหาวิทยาลัยหรือผ่าน VPN เท่านั้น
 
-      รหัส MAC Address ของ ESP32 สามารถเขียนโปรแกรมอ่านออกมาได้ตาม[ตัวอย่างใน link นี้](<https://randomnerdtutorials.com/get-change-esp32-esp8266-mac-address-arduino/>)
+![การลงทะเบียนอุปกรณ์กับ JumboPlusIoT](images/mqtt-flow.png)
 
+> การลงทะเบียนอุปกรณ์กับ JumboPlusIoT ใช้ค่าในช่อง PSK เป็น Wi-Fi password
 
-![](images/mqtt-flow.png)
+### ถ้าเชื่อมต่อ Wi-Fi ไม่ได้
+
+ถ้า Serial Monitor แสดงจุดไปเรื่อย ๆ ให้ตรวจดังนี้
+
+- SSID และ password ตรงทุกตัวอักษร รวมถึงตัวพิมพ์เล็กใหญ่
+- Wi-Fi เป็นย่าน 2.4 GHz เพราะ ESP32 ใช้ 5 GHz ไม่ได้ ถ้าใช้ hotspot ของ iPhone ให้เปิด **Maximize Compatibility** ถ้าใช้ Android ให้เลือกย่าน 2.4 GHz
 
 ---
 
-## 3. เขียนโปรแกรมสมองกลฝังตัวเพื่อรับและส่งค่าผ่าน MQTT
+## Lab 5.3 เขียนโปรแกรมรับและส่งค่าผ่าน MQTT
 
-[![Watch on YouTube](images/youtube-2xZW4Wi88l0.png)](https://www.youtube.com/watch?v=2xZW4Wi88l0)
+[![ดูวิดีโอบน YouTube](images/youtube-2xZW4Wi88l0.png)](https://www.youtube.com/watch?v=2xZW4Wi88l0)
 
-> YouTube Video - Click to play
+> วิดีโอประกอบ (คลิกที่ภาพเพื่อดูวิดีโอ)
 
-การทดลอง 3 การเชื่อม ESP32 เข้ากับ MQTT Server และทดสอบ
+### ติดตั้ง MQTT Library
 
-### 3.1 ติดตั้ง MQTT library ให้กับ Arduino IDE
+1. เลือกเมนู **Tools → Manage Libraries…**
+2. พิมพ์ `MQTT Joel` ในช่องค้นหา
+3. ติดตั้ง **MQTT by Joel Gaehwiler** ([ดูคู่มือบน GitHub](https://github.com/256dpi/arduino-mqtt))
 
-MQTT จำเป็นต้องใช้ library ภายนอกเพิ่มเติม ซึ่งสามารถติดตั้งได้สะดวกผ่าน Library Manger ของ Arduino IDE ดังนี้
+![การติดตั้ง MQTT Library ใน Arduino IDE](images/mqtt-library.png)
 
-  * เลือกเมนู Tools / Manage Libraries …
-  * พิมพ์ “MQTT Joel” ในช่องค้นหา
-  * กดปุ่ม Install library ที่ชื่อ “MQTT by Joel Gaehwiler”
+> การติดตั้ง MQTT Library ใน Arduino IDE
 
+### ข้อมูลของ MQTT Broker
 
+เราใช้ test.mosquitto.org ซึ่งเปิดให้เชื่อมต่อได้หลาย Port ([ดูข้อมูลเพิ่มเติม](https://test.mosquitto.org/))
 
-> Library สำหรับสื่อสารผ่าน MQTT ใน Arduino มาหลายตัวให้เลือก ในปฏิบัติการนี้เลือก library ชื่อ MQTT by Joel Gaehwiler ([ดูคู่มือบน Github](<https://github.com/256dpi/arduino-mqtt>)) เพราะค่อนข้างเป็นที่นิยม และการเขียนโปรแกรมเข้าใจได้ง่าย
+| Port | การเชื่อมต่อ | ใช้ใน Lab นี้ |
+|:---:|---|---|
+| 1883 | Socket ไม่เข้ารหัส | ESP32 |
+| 8883 | Socket เข้ารหัส | – |
+| 8080 | Web Socket ไม่เข้ารหัส | – |
+| 8081 | Web Socket เข้ารหัส | HiveMQ และ MQTT Tiles |
 
-![](images/mqtt-library.png)
+### โปรแกรมตัวอย่าง
 
-> ภาพแสดงการติดตั้ง MQTT Library ให้กับ Arduino
+แก้ SSID, password และเปลี่ยน `fri35` เป็นชื่อกลุ่มทั้งสามจุดก่อนอัปโหลด
 
-### 3.2 รวบรวมข้อมูลเกี่ยวกับ MQTT Broker เพื่อใช้ในโปรแกรม
+```cpp
+// Example of using the MQTT library for ESP32
+// Library by Joël Gähwiler
+// https://github.com/256dpi/arduino-mqtt
+// Modified by Arnan Sipitakiat
 
-ค่าที่เกี่ยวข้องกับการเชื่อมต่อ MQTT มีดังนี้
+#include <WiFi.h>
+#include <MQTT.h>
 
-  * **ชื่อ MQTT Broker** — จะใช้ Broker ตัวใด โดยในปฏิบัติการนี้จะใช้   
-    > test.mosquitto.org  
+const char ssid[] = "SSID";
+const char pass[] = "WIFI_PASSWORD";
 
-    ซึ่งเป็น public broker เหมาะใช้กับการทดสอบ
-  * **Port ของ MQTT Broker** — ขึ้นอยู่กับวิธีการเชื่อมต่อ และระดับความปลอดภัย โดยต่อไปนี้เป็นตัวอย่างเลข port ของ Broker ที่ชื่อ Mosquitto   
-\- Port 1883 = Socket with no encryption  
-\- Port 8883 = Socket with encryption  
-\- Port 8080 = Web Socket with no encryption  
-\- Port 8081 = Web Socket with encryption  
-[ดูข้อมูลเพิ่มเติม](<https://test.mosquitto.org/>)  
-    > ในกรณีของ ESP32 เราจะต่อผ่าน Socket แบบไม่ encrypt จึงใช้ port 1883
-  * **MQTT Topic ที่จะใช้** — ต้นทางและปลายทางต้องใช้ Topic เดียวกัน เช่นในปฏิบัติการนี้แนะนำให้ใช้  
+const char mqtt_broker[] = "test.mosquitto.org";
+const int MQTT_PORT = 1883;
 
-        groupX/command  
-        โดย X = เลขกลุ่ม
+// Change fri35 to your group name in all three lines
+const char topic_status[]   = "cmuembed/fri35/status";    // ESP32 publishes here
+const char topic_command[]  = "cmuembed/fri35/command";   // ESP32 subscribes here
+const char mqtt_client_id[] = "cmuembed_fri35_esp32";     // must be unique for each board
 
+int counter = 0;
 
+WiFiClient net;
+MQTTClient client;
 
-### 3.3 ทดลองเขียนโปรแกรม เพื่อให้ ESP32 สามารถ Publish และ Subscribe MQTT ได้
+unsigned long lastMillis = 0;
 
-ให้ลองใช้ และทำความเข้าใจโปรแกรมตัวอย่างต่อไปนี้
-    
-```c    
-      
-    // Exmaple of using the MQTT library for ESP32   
-    // Library by Joël Gähwiler  
-    // https://github.com/256dpi/arduino-mqtt  
-    // Modified by Arnan Sipitakiat  
-      
-      
-    #include <WiFi.h>  
-    #include <MQTT.h>  
-      
-    const char ssid[] = "SSID";  
-    const char pass[] = "WIFI_PASSWORD";  
-      
-    const char mqtt_broker[]="test.mosquitto.org";  
-    const char mqtt_topic[]="group/command";  
-    const char mqtt_client_id[]="arduino_group_x"; // must change this string to a unique value  
-    int MQTT_PORT=1883;  
-      
-    int counter=0;  
-      
-    WiFiClient net;  
-    MQTTClient client;  
-      
-    unsigned long lastMillis = 0;  
-      
-    void connect() {  
-      Serial.print("checking wifi...");  
-      while (WiFi.status() != WL_CONNECTED) {  
-        Serial.print(".");  
-        delay(1000);  
-      }  
-      
-      Serial.print("\nconnecting...");  
-      while (!client.connect(mqtt_client_id)) {    
-        Serial.print(".");  
-        delay(1000);  
-      }  
-      
-      Serial.println("\nconnected!");  
-      
-      client.subscribe(mqtt_topic);  
-      // client.unsubscribe("/hello");  
-    }  
-      
-    void messageReceived(String &topic, String &payload) {  
-      Serial.println("incoming: " + topic + " - " + payload);  
-      
-      // Note: Do not use the client in the callback to publish, subscribe or  
-      // unsubscribe as it may cause deadlocks when other things arrive while  
-      // sending and receiving acknowledgments. Instead, change a global variable,  
-      // or push to a queue and handle it in the loop after calling `client.loop()`.  
-    }  
-      
-    void setup() {  
-      Serial.begin(9600);  
-      WiFi.begin(ssid, pass);  
-      
-      // Note: Local domain names (e.g. "Computer.local" on OSX) are not supported  
-      // by Arduino. You need to set the IP address directly.  
-      client.begin(mqtt_broker, MQTT_PORT, net);  
-      client.onMessage(messageReceived);  
-      
-      connect();  
-    }  
-      
-    void loop() {  
-      client.loop();  
-      delay(10);  // <- fixes some issues with WiFi stability  
-      
-      if (!client.connected()) {  
-        connect();  
-      }  
-      
-      // publish a message roughly every second.  
-      // not that we don't use delay() because we need to keep calling the client.loop()  
-      // to keep the connection alive  
-      if (millis() - lastMillis > 2000) {  
-        lastMillis = millis();  
-        client.publish(mqtt_topic, "Counter = " + String(counter++));  
-      }  
-    }
+void connect() {
+  Serial.print("checking wifi...");
+  while (WiFi.status() != WL_CONNECTED) {
+    Serial.print(".");
+    delay(1000);
+  }
+
+  Serial.print("\nconnecting...");
+  while (!client.connect(mqtt_client_id)) {
+    Serial.print(".");
+    delay(1000);
+  }
+
+  Serial.println("\nconnected!");
+
+  client.subscribe(topic_command);
+}
+
+void messageReceived(String &topic, String &payload) {
+  Serial.println("incoming: " + topic + " - " + payload);
+
+  // Note: Do not use the client in the callback to publish, subscribe or
+  // unsubscribe as it may cause deadlocks when other things arrive while
+  // sending and receiving acknowledgments. Instead, change a global variable,
+  // or push to a queue and handle it in the loop after calling `client.loop()`.
+}
+
+void setup() {
+  Serial.begin(9600);
+  WiFi.begin(ssid, pass);
+
+  // Note: Local domain names (e.g. "Computer.local" on OSX) are not supported
+  // by Arduino. You need to set the IP address directly.
+  client.begin(mqtt_broker, MQTT_PORT, net);
+  client.onMessage(messageReceived);
+
+  connect();
+}
+
+void loop() {
+  client.loop();
+  delay(10);  // <- fixes some issues with WiFi stability
+
+  if (!client.connected()) {
+    connect();
+  }
+
+  // publish a message roughly every 2 seconds.
+  // note that we don't use a long delay() because we need to keep calling
+  // client.loop() to keep the connection alive
+  if (millis() - lastMillis > 2000) {
+    lastMillis = millis();
+    client.publish(topic_status, "Counter = " + String(counter++));
+  }
+}
 ```
 
-ตัวอย่างนี้ทำการ subscribe และ publish ไปยัง Topic เดียวกัน ดังนั้น ใน Serial Monitor ควรจะเห็นข้อความที่ Publish ปรากฏ ซึ่งในที่นี้คือคำว่า “Counter = X” โดย X เป็นจำนวนเต็มที่เพิ่มค่าขึ้นเรื่อย ๆ
+ทดสอบด้วย Web Client ที่ subscribe `cmuembed/fri35/#` ไว้
 
-### 3.4 การทดลอง
+* **ส่งค่า** ข้อความ `Counter = X` ควรปรากฏใน Web Client ทุก 2 วินาที
+* **รับค่า** publish ข้อความไปยัง `cmuembed/fri35/command` ข้อความควรปรากฏใน Serial Monitor
 
-#### A. รายงานสถานะปุ่ม
+ถ้าค้างที่ `connecting...` ให้ตรวจว่า Wi-Fi ต่ออินเทอร์เน็ตได้ ถ้าหลุดแล้วต่อใหม่ซ้ำ ๆ ให้ตรวจว่า `mqtt_client_id` ไม่ซ้ำกับบอร์ดอื่น
 
-ให้ต่อปุ่มกดเข้ากับขาของ ESP32 แล้วเขียนโปรแกรมเพื่อส่งสถานะการกดปุ่มนี้ไปยัง MQTT โดยใช้ Web Client ดูค่า
+### โจทย์
 
-  * เมื่อกดปุ่ม — ให้ส่ง “Button Pressed”
-  * เมื่อคลายปุ่ม — ให้ส่ง “Button Released”
+ต่อปุ่มกดที่ GPIO4 และ LED ที่ GPIO23 เหมือน [Lab 1C](1C%20MCU%20breadboard%20circuit.md#131-กดปุ่มให้-led-ติด-ปล่อยให้ดับ) แล้วลบส่วนที่ publish `Counter` ออก
 
+**A. รายงานสถานะปุ่ม** publish ไปยัง Topic `status` แล้วดูผลใน Web Client
 
+* เมื่อกดปุ่ม ให้ส่ง `Button Pressed`
+* เมื่อปล่อยปุ่ม ให้ส่ง `Button Released`
 
-#### B. ควบคุมไฟ LED จาก Web Client
+ให้ส่งเฉพาะตอนที่สถานะปุ่มเปลี่ยน โดยใช้วิธีเดียวกับ[ข้อ 1.3.2 ใน Lab 1A](1A%20MCU%20wokwi.md#132-นับจำนวนครั้งที่กดปุ่ม) ถ้าส่งทุกรอบของ `loop()` ข้อความจะไหลเข้า Broker ไม่หยุด
 
-ต่อไปให้ ต่อ LED เข้ากับขาของ ESP32 แล้วเขียนโปรแกรมเพื่อควบคุมการเปิด-ปิดไฟนั้น เมื่อได้รับคำสั่งจาก Web Client
+**B. ควบคุม LED จาก Web Client** publish คำสั่งไปยัง Topic `command`
 
-  * เมื่อ Web Client ส่งคำว่า “on” — ให้เปิด LED
-  * เมื่อ Web Client ส่งคำว่า “off” — ให้ปิด LED
+* เมื่อได้รับคำว่า `on` ให้ LED ติด
+* เมื่อได้รับคำว่า `off` ให้ LED ดับ
 
+เปรียบเทียบ String ใน Arduino ด้วย `==` เช่น
 
+```cpp
+if (payload == "on")
+```
 
-  การ compare string ใน Arduino จะใช้ == เช่น
-  
-      if (stringOne == “this”)
+### คำถามท้ายการทดลอง
 
-### ประเด็นการเรียนรู้
-
-  * การเชื่อมต่อกับ MQTT ผ่าน Browser กับ Device จะใช้ Protocol ต่างกัน ถ้าเป็น Web จะต้องใช้ “Web Socket” ในขณะที่ Device จะใช้ “Socket” ซึ่งแต่ละโปรโตคอลมีรายละเอียดต่างกัน เช่นเลข Port ที่ใช้เป็นต้น
-  * Library Arduino มีการใช้สิ่งที่เรียกว่า Call-back (ในปฏิบัติการคือฟังก์ชัน ชื่อ messageReceived) เพื่อใช้รับข้อความที่ subscribe ไว้ ขอให้ศึกษาการทำงานของ Call-back ให้ดี
-  * ใน loop() จะต้องคอยเรียก client.loop(); อยู่เสมอ ๆ เพื่อรักษา Connection และตรวจสอบ Message ที่เข้ามา ดังนั้นใน loop() จะไม่สามารถใช้คำสั่ง delay() ได้ เพราะเป็นคำสั่งที่บล๊อกการทำงาน ส่งผลให้ client.loop() ไม่ถูกเรียก ดังนั้นในตัวอย่างจึงใช้การนับเวลาแทน (ผ่าน millis()) ขอให้ทำความเข้าใจเรื่องนี้ให้ดี
-
-
+1. ทำไม Web Client กับ ESP32 จึงใช้ Port ต่างกัน ทั้งที่ต่อกับ Broker ตัวเดียวกัน
+2. `messageReceived()` เป็นฟังก์ชันแบบ Call-back ฟังก์ชันนี้ทำงานเมื่อไร และทำไมจึงไม่ควรใช้ `delay()` นาน ๆ ใน `loop()`
+3. ทำไมจึงแยก Topic `status` กับ `command` ถ้าใช้ Topic เดียวกันจะเกิดอะไรขึ้น
 
 ---
 
-## 4. การสร้าง MQTT Dashboard
+## Lab 5.4 การสร้าง MQTT Dashboard
 
-[![Watch on YouTube](images/youtube-_4zVNPEZI8g.png)](https://www.youtube.com/watch?v=_4zVNPEZI8g)
+[![ดูวิดีโอบน YouTube](images/youtube-_4zVNPEZI8g.png)](https://www.youtube.com/watch?v=_4zVNPEZI8g)
 
-> YouTube Video - Click to play
+> วิดีโอประกอบ (คลิกที่ภาพเพื่อดูวิดีโอ)
 
-Dashboard เป็นเครื่องมือที่ทำให้การรับ-ส่งค่าผ่าน MQTT ทำได้สะดวกขึ้นผ่านการสร้าง UI โดยเครื่องมือสร้าง Dashboard มีให้เลือกใช้มากมายทั้งในรูปแบบของ API, Phone App, หรือ Desktop App ซึ่งในปฏิบัติการนี้เราจะเลือกใช้ Web Application ที่ชื่อ [MQTT Tiles by Flespi ](<https://mqtttiles.flespi.io/>)เพราะไม่ต้องติดตั้งโปรแกรมและใช้งานได้ง่าย แม้จะมีความสามารถทีจำกัดอยู่บ้างก็ตาม
+Dashboard ช่วยให้รับส่งค่าผ่าน MQTT ได้สะดวกขึ้น ในใบงานนี้ใช้ [MQTT Tiles by Flespi](https://mqtttiles.flespi.io/) เพราะทำงานบนเว็บ ไม่ต้องติดตั้งโปรแกรม เครื่องมืออื่นที่นิยม ได้แก่ [IoT MQTT Panel](https://play.google.com/store/apps/details?id=snr.lab.iotmqttpanel.prod) บน Android และ [Home Assistant](https://www.home-assistant.io/)
 
-### 4.1 เข้าใช้งาน MQTT Tiles และเชื่อมต่อ MQTT
+### เชื่อม MQTT Tiles เข้ากับ MQTT Broker
 
-[**MQTT Tiles**  
- https://mqtttiles.flespi.io](https://mqtttiles.flespi.io/")
+กดปุ่ม **Connections** ที่มุมบนขวา แล้วสร้าง connection ใหม่
 
-เมื่อเข้าไปยังหน้า web หลักแล้วให้เชื่อมต่อ MQTT Broker โดยกดปุ่ม Connections ด้านบนขวาของจอภาพ แล้วสร้าง connection ใหม่ตามรายละเอียดในตัวอย่างนี้
+* **MQTT client name** ตั้งชื่อตามต้องการ
+* **Client ID** ใช้ค่าที่ระบบกำหนดให้ ค่านี้ต้องไม่ซ้ำกับผู้ใช้อื่น
+* **Host** wss://test.mosquitto.org:8081
+* **User Name** ลบออก ถ้ามีค่านี้จะเชื่อมต่อไม่สำเร็จ
 
-  * **MQTT Client name** — ตั้งเป็นชื่อตามที่ต้องการ
-  * **Client ID** — ใช้ค่าที่มีก็ได้ ถ้าจะแก้ต้องไม่ใช้ซ้ำกับค่าอื่นที่เคยใช้
-  * **Host** — wss://test.mosquitto.org:8081
-  * **User Name** — ให้ลบออก _ถ้ามี User name จะ login ไม่สำเร็จ_
+![การตั้งค่าการเชื่อมต่อใน MQTT Tiles](images/mqtt-wiring.png)
 
-![](images/mqtt-wiring.png)
+> MQTT Tiles ต้องเชื่อมต่อผ่าน Web Socket แบบเข้ารหัส จึงใช้ Port 8081
 
-> MQTT Tiles บังคับให้เชื่อมต่อกับ MQTT Broker ผ่าน Web Socket แบบ encrypted ซึ่งทำให้ต้องใช้ Port 8081 ([ดูข้อมูล Port และการเชื่อมต่อแบบต่าง ๆ ของ Mosquitto เพิ่มเติมได้ที่นี่](<https://test.mosquitto.org/>))
+กดปุ่ม **UPDATE** ถ้าเชื่อมต่อสำเร็จ สถานะจะเป็นสีเขียว
 
-เมื่อกดปุ่ม “UPDATE” ก็ควรจะเห็นสถานะการเชื่อมต่อสำเร็จ โดยแสดงเป็นสีเขียว
+![การเชื่อมต่อ MQTT Tiles ที่สำเร็จแล้ว](images/mqtt-connected.png)
 
-![](images/mqtt-connected.png)
+> ตัวอย่างการเชื่อมต่อที่สำเร็จแล้ว
 
-> แสดงตัวอย่างการเชื่อมต่อที่สำเร็จแล้ว
+### แสดงค่าจาก ESP32
 
-### 4.2 ทดลองสร้าง Dashboard เพื่อแสดงค่าจาก ESP32
+1. กดปุ่ม **+** ที่มุมล่างขวาเพื่อสร้าง Dashboard ตั้งชื่อ แล้วเปิด Dashboard นั้น
+2. เพิ่ม Widget ชนิด **Text** ตั้งชื่อ แล้วเพิ่ม Topic `cmuembed/fri35/status`
 
-กดปุ่ม + ที่มุมล่างขวาเพื่อสร้าง Dashboard ใหม่ ตั้งชื่อให้เรียบร้อย แล้วเปิด Dashboard นั้นขึ้นมา
+![การตั้งค่า Widget แบบ Text](images/mqtt-dashboard.png)
 
-Dashboard ยังว่างเปล่า ให้เพิ่ม Widget ชนิด Text เข้าไปเพื่อแสดงสถานะการกดปุ่มจากการทดลองก่อนหน้าดังนี้
+> ภาพตัวอย่างใช้ `group/command` ในใบงานนี้ให้ใช้ `cmuembed/fri35/status`
 
-![](images/mqtt-dashboard.png)
+เมื่อกดหรือปล่อยปุ่มที่ ESP32 ข้อความจะปรากฏใน Widget
 
-  * Name — ชื่อสามารถตั้งตามที่ต้องการได้
-  * Topic — เมื่อ Add Topic แล้วให้กำหนด MQTT Topic ที่จะรับข้อมูลเพื่อแสดงผล
+![Widget ที่แสดงค่าจาก ESP32](images/mqtt-widget.png)
 
+> ตัวอย่าง Widget ที่แสดงค่าจาก ESP32
 
+### ควบคุม ESP32
 
-เมื่อสร้าง Widget เสร็จ และส่งค่าจาก ESP32 ไปยัง Topic ทีกำหนดไว้ ก็จะเห็นข้อความจาก ESP32 ปรากฏดังตัวอย่างนี้
+เพิ่ม Widget ชนิด **Button** 2 ปุ่ม ให้ publish ไปยัง `cmuembed/fri35/command`
 
-![](images/mqtt-widget.png)
+* ปุ่ม **Turn ON** ส่ง payload `on`
+* ปุ่ม **Turn OFF** ส่ง payload `off`
 
-> แสดงตัวอย่าง Widget ที่แสดงค่าจาก ESP32
+![การตั้งค่า Widget แบบ Button](images/mqtt-button.png)
 
-### 4.3 เพิ่ม Widget ควบคุมการทำงานของ ESP32 
+> ภาพตัวอย่างใช้ `group/command` ในใบงานนี้ให้ใช้ `cmuembed/fri35/command`
 
-ให้ลองเพิ่มปุ่มควบคุมการเปิด-ปิด LED
+ลองกดทั้งสองปุ่มแล้วตรวจว่า LED ติดและดับตามคำสั่ง
 
-  * สร้างปุ่ม “Turn ON” เพื่อเปิด LED
-  * สร้างปุ่ม “Turn OFF” เพื่อปิด LED
+---
 
+## สิ่งที่ต้องส่ง
 
-
-ปุ่มจะทำการ publish ข้อความไปยัง MQTT ตามทีกำหนด ดังแสดงในตัวอย่างต่อไปนี้
-
-![](images/mqtt-button.png)
-
-> แสดงตัวอย่างการตั้งค่าปุ่มกด
-
-เมื่อสร้างปุ่มครบ 2 ปุ่มแล้ว ก็ควรสามารถควบคุม LED ได้
-
-### ประเด็นการเรียนรู้
-
-  * MQTT Dashboard มีหลายยี่ห้อ ให้เลือกใช้ ตัวอย่างที่ใช้ในปฏิบัติการนี้เป็นเพียงตัวอย่างเดียว ตัวอย่างอื่นที่เป็นที่นิยมได้แก่ App Android ชื่อ “[IoT MQTT Panel](<https://play.google.com/store/apps/details?id=snr.lab.iotmqttpanel.prod&hl=en&gl=US>)” หรือ Framework สำหรับ Home Automation ชื่อ [Home Assistant](<https://www.home-assistant.io/>)
-  * Widget ที่แต่ละ platform มีให้ใช้จะแตกต่างกันไป ดังนั้นควรเลือก platform ที่ตอบความต้องการของงานให้เหมาะสม
-
-
-
+1. **Lab 5.1** ภาพ Web Client ที่เห็นข้อความ Group Chat จากอย่างน้อยสองอุปกรณ์
+2. **Lab 5.3–5.4** วิดีโอความยาวไม่เกิน 1 นาที ที่เห็น Dashboard และ ESP32 ในคลิปเดียวกัน แสดงสถานะปุ่มกดบน Dashboard และการเปิดปิด LED จาก Dashboard
+3. คำตอบคำถามท้ายการทดลองของ Lab 5.1 และ Lab 5.3
 
 ## สัญญาอนุญาต (License)
 
@@ -443,3 +410,7 @@ Dashboard ยังว่างเปล่า ให้เพิ่ม Widget �
 อ.ดร.อานันท์ สีห์พิทักษ์เกียรติ  
 ภาควิชาวิศวกรรมคอมพิวเตอร์ คณะวิศวกรรมศาสตร์  
 มหาวิทยาลัยเชียงใหม่
+
+---
+
+*เอกสารนี้ใช้ Claude Opus 5.5 ช่วยปรับโครงสร้างเนื้อหา ตรวจทานความถูกต้องทางเทคนิค และเกลาภาษา ภายใต้การกำกับดูแลของผู้สอน*
