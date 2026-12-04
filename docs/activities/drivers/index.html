@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Choosing Drivers Quiz</title>
 <link rel="stylesheet" href="../power/ws.css">
-<link rel="stylesheet" href="drivers.css?v=3">
+<link rel="stylesheet" href="drivers.css?v=4">
 </head>
 <body>
 <header class="bar">
@@ -23,19 +23,21 @@
 </a>
 
 <main>
-<h1>Choosing drivers</h1>
+<section id="start" class="page" hidden>
+<h1 tabindex="-1">Choosing drivers</h1>
 <p class="lead">Work as a pair. Pick your lab group above. Answer each question when the lecture reaches it, then tap <b>Check</b>. Answers are saved on this phone.</p>
-<div class="note">
-  <b>The main load:</b> a solenoid valve, <span class="nb"><b>12 V DC, 0.6 A</b></span>. Assume a nominal <span class="nb">3.3 V</span> GPIO and a <span class="nb">20 mA</span> base-drive budget. Use the stated minimum GPIO high for the MOSFET questions.
-  <ul class="tight">
-    <li>Read every value from the linked datasheet.</li>
-    <li>Use the <b>max</b> or <b>min</b> requested by the question and read the conditions for that row.</li>
-    <li>Use the assumptions in each question for estimates. Verify current, drive, and cooling at the actual operating point.</li>
-  </ul>
+<div class="key">
+  <div class="given"><b class="given-h">Given</b>Parameters for the question. Read these first.</div>
+  <div class="yours"><b class="given-h">Yellow boxes</b>Our answers go here.</div>
 </div>
-
-<div id="quiz"></div>
-
+<h3>Most questions use this load</h3>
+<div id="main-load"></div>
+<ul class="tight">
+  <li>Read every value from the linked datasheet.</li>
+  <li>Use the <b>max</b> or <b>min</b> requested by the question and read the conditions for that row.</li>
+  <li>Use the assumptions in each question for estimates. Verify current, drive, and cooling at the actual operating point.</li>
+</ul>
+<div class="pager"><span></span><a class="btn" href="#q1">Start question 1 →</a></div>
 <footer>
   <p id="saved" class="muted">Saved on this phone.</p>
   <button id="clear" type="button" class="ghost">Clear all answers</button>
@@ -49,10 +51,14 @@
   </ul>
 </details>
 <p class="ai muted"><b>AI declaration.</b> This exercise was created with Claude Opus 5.5 under the author's direction. The author has checked its content and layout.</p>
+</section>
+
+<div id="quiz"></div>
+
 </main>
 
 <script src="config.js?v=2"></script>
-<script src="questions.js?v=3"></script>
+<script src="questions.js?v=5"></script>
 <script>
 /* ---------- render ---------- */
 function el(tag, attrs, html) {
@@ -80,25 +86,46 @@ function fieldHtml(key, f) {
   return '<' + tag + ' class="u f' + (f.wide ? ' wide' : '') + '" data-u="' + key + '"><span>' + f.label + '</span>' + input +
     '<span class="msg" aria-live="polite"></span></' + tag + '>';
 }
+function ref(k) {                               // "q4.b.p" -> "4.2"
+  var a = k.split("."), qi = QUESTIONS.map(function (x) { return x.id; }).indexOf(a[0]);
+  return (qi + 1) + "." + (QUESTIONS[qi].parts.map(function (x) { return x.id; }).indexOf(a[1]) + 1);
+}
+function givenHtml(tiles, formula, small) {
+  return '<div class="given' + (small ? ' small' : '') + '"><b class="given-h">Given</b><div class="tiles">' + tiles.map(function (t) {
+    var val = t.from
+      ? '<b data-from="' + t.from.join(" ") + '" data-v="' + t.v + '"></b><small>from question ' + t.from[0].charAt(1) + '</small>'
+      : '<b' + (/\d/.test(t.v) ? '' : ' class="words"') + '>' + t.v + '</b>' + (t.sub ? '<small>' + t.sub + '</small>' : '');
+    return '<div class="tile' + (t.img ? ' load' : '') + '">' +
+      (t.img ? '<img src="img/' + t.img + '.jpg" width="64" height="64" alt="">' : '') +
+      '<span class="tx"><span class="lb">' + t.l + '</span>' + val + '</span></div>';
+  }).join("") + '</div>' + (formula ? '<div class="formula">' + formula + '</div>' : '') + '</div>';
+}
+document.getElementById("main-load").innerHTML = givenHtml(VALVE);
+document.getElementById("nav").appendChild(el("a", { href: "#start", "data-page": "start", title: "Instructions", "aria-label": "Instructions" }, "i"));
 QUESTIONS.forEach(function (q, i) {
-  var n = i + 1;
-  var html = '<h2><span class="num">' + n + '</span> ' + q.title + '</h2>' + (q.intro || "");
+  var n = i + 1, next = QUESTIONS[i + 1], prev = QUESTIONS[i - 1];
+  var html = '<div class="qbar"><span>Question ' + n + ' of ' + QUESTIONS.length + '</span><h2 tabindex="-1">' + q.title + '</h2></div><div class="qbody">' +
+    (q.given ? givenHtml(q.given, q.formula) : '') +
+    '<div class="todo"><b>What to do</b>' + (q.steps.length > 1
+      ? '<ol>' + q.steps.map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ol>'
+      : '<p>' + q.steps[0] + '</p>') + '</div>';
   q.parts.forEach(function (p, j) {
-    var head = '<b>' + n + '.' + (j + 1) + '</b> ' + p.title +
-      (p.ds ? ' · <a class="ds" href="' + p.ds + '" target="_blank" rel="noopener">datasheet ↗</a>' : '') +
-      (p.needs ? '<span class="needs">' + p.needs + '</span>' : '');
+    var head = '<span class="pn">' + n + '.' + (j + 1) + '</span> ' + p.title +
+      (p.ds ? ' &nbsp;<a class="ds" href="' + p.ds + '" target="_blank" rel="noopener">datasheet ↗</a>' : '');
     var pics = (p.img || []).map(function (k) {
-      return '<img class="dev" src="img/' + k + '.jpg" width="88" height="88" loading="lazy" alt="' + IMG[k] + '">';
+      return '<img class="dev" src="img/' + k + '.jpg" width="88" height="88" alt="' + IMG[k] + '">';
     }).join("");
     html += '<div class="q"><div class="part-h' + (pics ? ' pic' : '') + '">' + (pics && '<span class="devs">' + pics + '</span>') +
-      '<span class="part-t">' + head + '</span></div>' + (p.body || "") +
+      '<span class="part-t">' + head + '</span></div>' + (p.given ? givenHtml(p.given, "", true) : "") + (p.body || "") +
       '<div class="grid pair">' + p.fields.map(function (f) { return fieldHtml(q.id + "." + p.id + "." + f.k, f); }).join("") + '</div></div>';
   });
-  html += '<div class="act"><button type="button" class="btn" data-check="' + q.id + '">Check</button>' +
+  html += '<div class="act"><button type="button" class="btn" data-check="' + q.id + '">Check question ' + n + '</button>' +
     '<button type="button" class="ghost" data-show="' + q.id + '" hidden>Show answers</button><span class="res" aria-live="polite"></span></div>' +
-    '<div class="why" hidden></div>';
-  document.getElementById("quiz").appendChild(el("section", { "data-ex": q.id, id: q.id }, html));
-  document.getElementById("nav").appendChild(el("a", { href: "#" + q.id, "data-nav": q.id, title: q.title }, String(n)));
+    '<div class="why" hidden></div></div>' +
+    '<div class="pager"><a class="back" href="#' + (prev ? prev.id : "start") + '">← ' + (prev ? "Question " + (n - 1) : "Instructions") + '</a>' +
+    (next ? '<a class="btn" href="#' + next.id + '">Question ' + (n + 1) + ' →</a>' : '<span class="muted">Last question</span>') + '</div>';
+  document.getElementById("quiz").appendChild(el("section", { "data-ex": q.id, id: q.id, "class": "page", hidden: "" }, html));
+  document.getElementById("nav").appendChild(el("a", { href: "#" + q.id, "data-nav": q.id, "data-page": q.id, title: q.title, "aria-label": "Question " + n + ": " + q.title }, String(n)));
 });
 
 var groupSel = document.getElementById("group");
@@ -152,6 +179,15 @@ function hint(k) {
   return f.hint;
 }
 function keysOf(q) { return Object.keys(FIELD).filter(function (k) { return k.indexOf(q + ".") === 0; }); }
+function carry() {                              // values carried from earlier questions
+  document.querySelectorAll("[data-from]").forEach(function (b) {
+    var ks = b.getAttribute("data-from").split(" ");
+    var known = ks.every(function (k) { return store.m[k] === 1 || store.s[k.split(".")[0]]; });
+    b.classList.toggle("wait", !known);
+    if (known) b.textContent = b.getAttribute("data-v");
+    else b.innerHTML = '<a href="#' + ks[0].split(".")[0] + '">answer ' + ks.map(ref).join(" and ") + '</a>';
+  });
+}
 function paint(q) {
   var sec = document.getElementById(q), ks = keysOf(q), right = 0, filled = 0;
   ks.forEach(function (k) {
@@ -173,6 +209,7 @@ function paint(q) {
     }).join("") + "</table>";
     why.innerHTML = tbl + def.why;
   }
+  carry();
   sec.querySelector("[data-show]").hidden = open || !(store.n[q] >= 2);
   var checked = ks.some(function (k) { return store.m[k] !== undefined; });
   sec.querySelector(".res").textContent = !checked ? "" : all ? "✓ All correct" :
@@ -265,7 +302,24 @@ groupSel.addEventListener("change", function () {
   pushNow();
 });
 
+/* ---------- one question per page ---------- */
+function pageOf(id) { return id && document.querySelector('.page[id="' + id.replace(/[^a-z0-9]/g, "") + '"]') ? id : ""; }
+function show(id, moved) {
+  document.querySelectorAll(".page").forEach(function (s) { s.hidden = s.id !== id; });
+  document.querySelectorAll("[data-page]").forEach(function (a) {
+    if (a.getAttribute("data-page") === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  store.page = id;
+  persist();
+  window.scrollTo(0, 0);
+  if (moved) document.getElementById(id).querySelector("h1, h2").focus({ preventScroll: true });
+}
+var first = pageOf(location.hash.slice(1)) || pageOf(store.page) || "start";
+history.replaceState(null, "", "#" + first);
+window.addEventListener("hashchange", function () { show(pageOf(location.hash.slice(1)) || "start", true); });
+
 QUESTIONS.forEach(function (q) { paint(q.id); });
+show(first);
 pushNow();
 document.addEventListener("visibilitychange", function () { if (!document.hidden) pushSoon(); });
 window.addEventListener("online", pushSoon);
