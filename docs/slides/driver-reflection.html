@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<!-- Generated file, do not edit here. Source: arnans/courses (private), 261314-embedded-systems/2-69/renders/driver-reflection-deck/ (project/ + build.py). Rebuild there and copy this file over. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Choosing a driver: fail, then fix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Sarabun:wght@400;600&display=swap">
+<style>
+* { margin: 0; }
+html, body { height: 100%; }
+body { font: 32px/1.2 'Nunito', Arial, sans-serif; overflow: hidden; background: #0F1420; }
+.stage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+.deck { width: 1920px; height: 1080px; position: relative; flex-shrink: 0; transform-origin: center center; overflow: hidden; }
+.deck > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; display: none; }
+.deck > section.active { display: flex; }
+aside { display: none !important; }
+h1 { font-size: 96px; font-weight: 600; }
+h2 { font-size: 64px; font-weight: 600; }
+h3 { font-size: 44px; font-weight: 600; }
+x-icon { display: block; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 38vh; overflow: auto; display: none;
+  background: rgba(15,20,32,.96); color: #E8EAF0; font: 18px/1.6 'Sarabun', 'Leelawadee UI', Tahoma, sans-serif;
+  padding: 16px 28px; white-space: pre-wrap; border-top: 2px solid #6B44A6; }
+#notes.on { display: block; }
+#counter { position: fixed; right: 16px; bottom: 10px; color: #8892A6; font: 14px Arial, sans-serif; }
+@media print { #notes, #counter { display: none !important; } }
+
+/* ---- project/deck.css ---- */
+:root {
+  --ink: #1A2233;
+  --paper: #F6F5F0;
+  --paper2: #ECE9DF;
+  --card: #FDFCF8;
+  --line: #D6D1C3;
+  --body: #4A5263;
+  --c1: #2D63B8;
+  --c2: #0E7C76;
+  --c3: #A54C0B;
+  --c4: #6B44A6;
+  --ok: #276B31;
+  --ok-bg: #E3F0E4;
+  --tight: #8A5700;
+  --tight-bg: #F6EBD3;
+  --fail: #B83227;
+  --fail-bg: #F7E1DE;
+}
+
+body { font-family: 'Nunito', Arial, sans-serif; color: var(--ink); }
+section { padding: 128px; box-sizing: border-box; background: var(--paper); counter-increment: page; }
+h1, h2, h3 { font-family: 'Fredoka', Arial, sans-serif; color: var(--ink); }
+h1 { font-size: 96px; font-weight: 700; line-height: 1.05; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.1; }
+h3 { font-size: 44px; font-weight: 700; line-height: 1.1; }
+p { font-size: 32px; line-height: 1.3; color: var(--body); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes fadein { from { opacity: 0; } }
+
+/* ---------- cover / statement ---------- */
+.dark { background: var(--ink); }
+.dark h1, .dark h2 { color: #F4F1E8; }
+.dark p { color: #C3CAD7; }
+.cover { display: flex; flex-direction: column; justify-content: space-between; }
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--body); }
+.dark .eyebrow { color: #9FB0CC; }
+.cover-title { margin-top: 24px; }
+.cover-sub { margin-top: 32px; font-size: 44px; font-family: 'Fredoka', Arial, sans-serif; color: #C3CAD7; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; }
+.tile { border-top: 8px solid #888; padding-top: 20px; animation: rise 500ms both; animation-delay: calc(var(--i) * 120ms + 200ms); }
+.tile .tnum { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 700; color: #9FB0CC; }
+.tile .tname { font-family: 'Fredoka', Arial, sans-serif; font-size: 44px; font-weight: 700; color: #F4F1E8; }
+.t1 { border-top-color: #6F9BE0; }
+.t2 { border-top-color: #4FB8B1; }
+.t3 { border-top-color: #E08A47; }
+.t4 { border-top-color: #A98BDB; }
+
+/* ---------- shared slide furniture ---------- */
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; }
+.foot p { font-size: 24px; color: #6B7280; }
+.withfoot { padding: 128px 128px 160px; }
+.k1 { color: var(--c1); }
+.k2 { color: var(--c2); }
+.k3 { color: var(--c3); }
+.k4 { color: var(--c4); }
+
+/* ---------- step slides ---------- */
+.step { display: flex; flex-direction: column; }
+.step .eyebrow { margin-bottom: 8px; }
+.rule { margin-top: 16px; font-size: 32px; color: var(--body); }
+.rule b { color: var(--ink); }
+.pair { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.card { background: var(--card); border: 4px solid var(--line); border-radius: 20px; padding: 32px 40px; display: flex; flex-direction: column; gap: 16px; animation: rise 500ms both; animation-delay: calc(var(--i) * 150ms); }
+.card.is-ok { border-color: var(--ok); }
+.card.is-fail { border-color: var(--fail); }
+.card.is-tight { border-color: var(--tight); }
+.card.is-kept { border-color: var(--line); }
+.cardhead { display: flex; justify-content: space-between; align-items: center; }
+.kind { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--body); }
+.tag { font-size: 24px; font-weight: 700; padding: 4px 16px; border-radius: 999px; background: var(--paper2); color: var(--ink); }
+.tag.new { background: var(--ink); color: #F4F1E8; }
+.part { font-size: 44px; }
+.pkg { font-size: 24px; color: var(--body); }
+.valrow { display: flex; align-items: baseline; gap: 24px; }
+.big { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 64px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.big { white-space: nowrap; }
+.valrow .need { flex: 1; }
+.need { font-size: 32px; color: var(--body); }
+.closing { margin-top: 48px; font-family: 'Fredoka', Arial, sans-serif; font-size: 44px; font-weight: 700; color: var(--ink); }
+.calc { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 32px; font-weight: 500; color: var(--ink); }
+.verdict { display: flex; align-items: center; gap: 16px; padding: 12px 24px; border-radius: 14px; }
+.verdict p { font-size: 32px; font-weight: 600; }
+.verdict x-icon { width: 36px; height: 36px; }
+.v-ok { background: var(--ok-bg); }
+.v-ok p, .v-ok x-icon { color: var(--ok); }
+.v-fail { background: var(--fail-bg); }
+.v-fail p, .v-fail x-icon { color: var(--fail); }
+.v-tight { background: var(--tight-bg); }
+.v-tight p, .v-tight x-icon { color: var(--tight); }
+.track { display: flex; gap: 12px; margin-top: 8px; }
+.chip { font-size: 24px; font-weight: 600; padding: 6px 14px; border-radius: 10px; border: 2px solid var(--line); color: #6B7280; background: var(--card); }
+.chip.c-ok { background: var(--ok); border-color: var(--ok); color: #F6F5F0; }
+.chip.c-fail { background: var(--fail); border-color: var(--fail); color: #F6F5F0; }
+.chip.c-tight { background: var(--tight); border-color: var(--tight); color: #F6F5F0; }
+
+/* ---------- setup slide ---------- */
+.setup-grid { margin-top: 40px; display: grid; grid-template-columns: 560px 1fr; gap: 64px; }
+.loadcard { background: var(--ink); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.loadcard .eyebrow { color: #9FB0CC; }
+.loadcard .big { color: #F4F1E8; }
+.loadcard p { color: #C3CAD7; }
+.checks { display: flex; flex-direction: column; gap: 16px; }
+.checkrow { display: grid; grid-template-columns: 240px 1fr 1fr; gap: 24px; align-items: baseline; padding: 16px 0; border-bottom: 2px solid var(--line); animation: rise 450ms both; animation-delay: calc(var(--i) * 110ms); }
+.checkrow.headrow { padding-top: 0; animation: none; }
+.checkrow.headrow p { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+.cname { font-family: 'Fredoka', Arial, sans-serif; font-size: 32px; font-weight: 700; }
+.checkrow .cell { font-size: 28px; color: var(--ink); }
+.bands { margin-top: 24px; font-size: 28px; }
+
+/* ---------- schematic slides ---------- */
+.fix { display: flex; flex-direction: column; }
+.fixgrid { margin-top: 32px; display: grid; grid-template-columns: 1000px 1fr; gap: 56px; }
+.schem { position: relative; width: 1000px; height: 640px; background: var(--card); border: 3px solid var(--line); border-radius: 20px; }
+.lbl { position: absolute; font-size: 24px; line-height: 1.2; color: var(--ink); }
+.lbl.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; font-weight: 700; }
+.lbl.mut { color: var(--body); }
+.notes { display: flex; flex-direction: column; gap: 24px; }
+.note { border-left: 6px solid var(--c4); padding: 4px 0 4px 24px; animation: rise 450ms both; animation-delay: calc(var(--i) * 140ms + 200ms); }
+.note.warn { border-left-color: var(--fail); }
+.note.k3b { border-left-color: var(--c3); }
+.note h3 { font-size: 32px; }
+.note p { font-size: 28px; }
+.note .calc { font-size: 28px; }
+
+/* ---------- reports + wrap ---------- */
+.stats { margin-top: 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 96px 64px; }
+.stat { display: flex; gap: 32px; align-items: flex-start; animation: rise 450ms both; animation-delay: calc(var(--i) * 120ms); }
+.stat .num { margin-top: 0; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 96px; font-weight: 700; line-height: 1; min-width: 190px; }
+.stat h3 { font-size: 44px; }
+.stat p { font-size: 32px; margin-top: 8px; }
+.ways { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.way { background: var(--card); border-radius: 20px; padding: 40px; border-top: 10px solid var(--c1); display: flex; flex-direction: column; gap: 20px; animation: rise 500ms both; animation-delay: calc(var(--i) * 150ms); }
+.way.w2 { border-top-color: var(--c4); }
+.way .wl { font-size: 28px; }
+.way .calc { font-size: 28px; }
+
+/* ================= Cartoon look (8 Dec 2026) =================
+   Sky-blue backgrounds, yellow highlights, thick dark outlines with hard
+   offset shadows, chunky rounded type. Rules below override the ones above. */
+:root {
+  --ink: #1E1E24;
+  --paper: #D4EEFC;
+  --paper2: #FFF1A8;
+  --card: #FFFDF5;
+  --line: #1E1E24;
+  --body: #3A4150;
+  --yellow: #FED90F;
+  --pink: #FF8FB8;
+}
+section { background: linear-gradient(180deg, #A9DDFA 0%, #E6F6FE 100%); }
+h1, h2, h3 { font-weight: 700; }
+h2 { text-shadow: 4px 4px 0 #FED90F; }
+.step .eyebrow, .fix .eyebrow { align-self: flex-start; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 18px; margin-bottom: 14px; }
+.eyebrow.k1 { background: #CFE2FF; color: var(--ink); }
+.eyebrow.k2 { background: #C4EFE8; color: var(--ink); }
+.eyebrow.k3 { background: #FFD6B0; color: var(--ink); }
+.eyebrow.k4 { background: #E4D5FB; color: var(--ink); }
+.card { background: var(--card); border: 5px solid var(--ink); border-radius: 24px; box-shadow: 8px 8px 0 var(--ink); }
+.card.is-ok { background: #ECFAE4; border-color: var(--ink); }
+.card.is-fail { background: #FFE6EE; border-color: var(--ink); }
+.card.is-tight { background: #FFF5C2; border-color: var(--ink); }
+.card.is-kept { background: var(--card); border-color: var(--ink); }
+.tag { background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); }
+.tag.new { background: var(--pink); color: var(--ink); }
+.verdict { border: 3px solid var(--ink); }
+.chip { border: 3px solid var(--ink); color: var(--ink); background: var(--card); }
+.chip.c-ok, .chip.c-fail, .chip.c-tight { border-color: var(--ink); }
+.loadcard { background: var(--yellow); border: 5px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.loadcard .big { color: var(--ink); }
+.loadcard p { color: var(--ink); }
+.loadcard .eyebrow { background: var(--card); color: var(--ink); }
+.checkrow { border-bottom: 3px solid var(--ink); }
+.fixgrid { margin-top: 16px; }
+.schem { background: var(--card); border: 5px solid var(--ink); border-radius: 24px; box-shadow: 8px 8px 0 var(--ink); }
+.stats { gap: 48px 56px; }
+.stat { background: var(--card); border: 5px solid var(--ink); border-radius: 24px; padding: 24px 28px; box-shadow: 8px 8px 0 var(--ink); }
+.way { background: var(--card); border: 5px solid var(--ink); border-radius: 24px; box-shadow: 8px 8px 0 var(--ink); }
+.way.w1 { background: #DCEAFF; }
+.way.w2 { background: #ECE0FC; border-color: var(--ink); }
+.closing { text-shadow: 4px 4px 0 #FED90F; }
+/* cover */
+.dark { background: linear-gradient(180deg, #2C8BDA 0%, #8FD0F7 100%); }
+.cover .eyebrow { display: inline-block; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 18px; }
+.dark .cover-title { color: #FED90F; font-size: 112px; text-shadow: 5px 0 0 #1E1E24, -5px 0 0 #1E1E24, 0 5px 0 #1E1E24, 0 -5px 0 #1E1E24, 5px 5px 0 #1E1E24, -5px -5px 0 #1E1E24, 5px -5px 0 #1E1E24, 9px 9px 0 #1E1E24; }
+.dark .cover-sub { color: var(--ink); font-weight: 600; }
+.tile { background: var(--card); border: 5px solid var(--ink); border-radius: 20px; padding: 18px 24px; box-shadow: 6px 6px 0 var(--ink); }
+.tile .tname { color: var(--ink); }
+.t1 .tnum { color: var(--c1); }
+.t2 .tnum { color: var(--c2); }
+.t3 .tnum { color: var(--c3); }
+.t4 .tnum { color: var(--c4); }
+
+/* ================= Question / reveal pairs ================= */
+.card.is-ask { background: var(--card); border-color: var(--ink); }
+.v-ask { background: #FFF1A8; }
+.v-ask p { color: var(--ink); }
+.chip.c-ask { background: #FFF1A8; border-color: var(--ink); color: var(--ink); }
+.answer .card { animation: none; }
+
+/* ================= Check 3: PD badge ================= */
+.partrow { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.pd { display: flex; align-items: baseline; gap: 12px; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 44px; font-weight: 700; line-height: 1.1; color: var(--ink); background: #FFFFFF; border: 4px solid var(--ink); border-radius: 16px; padding: 6px 20px; box-shadow: 5px 5px 0 var(--ink); white-space: nowrap; }
+.pd .pdk { font-family: 'Fredoka', sans-serif; font-size: 30px; color: var(--c3); }
+.pd .pdn { font-family: 'Nunito', sans-serif; font-size: 24px; font-weight: 600; color: var(--body); }
+
+</style>
+</head>
+<body>
+<div class="stage"><div class="deck">
+<section id="cover" class="dark cover" data-transition="fade">
+<svg aria-hidden="true" style="position:absolute; left:0; top:0" width="1920" height="1080" viewBox="0 0 1920 1080">
+<g fill="#FBFDFF">
+<ellipse cx="1500" cy="210" rx="250" ry="62"/><circle cx="1390" cy="185" r="78"/><circle cx="1500" cy="150" r="108"/><circle cx="1625" cy="180" r="82"/>
+<ellipse cx="1650" cy="640" rx="190" ry="50"/><circle cx="1570" cy="620" r="60"/><circle cx="1655" cy="590" r="84"/><circle cx="1750" cy="618" r="58"/>
+<ellipse cx="360" cy="730" rx="210" ry="52"/><circle cx="270" cy="708" r="64"/><circle cx="370" cy="676" r="90"/><circle cx="470" cy="706" r="62"/>
+</g>
+</svg>
+<div>
+<p class="eyebrow">261314 Embedded Systems · Pump-driver exercise, looking back</p>
+<h1 class="cover-title">Choosing a driver:<br>fail, then fix</h1>
+<p class="cover-sub">One pump, four checks, a BJT and a MOSFET</p>
+</div>
+<div class="tiles">
+<div class="tile t1" style="--i:0"><p class="tnum">CHECK 1</p><p class="tname">Voltage</p></div>
+<div class="tile t2" style="--i:1"><p class="tnum">CHECK 2</p><p class="tname">Current</p></div>
+<div class="tile t3" style="--i:2"><p class="tnum">CHECK 3</p><p class="tname">Power</p></div>
+<div class="tile t4" style="--i:3"><p class="tnum">CHECK 4</p><p class="tname">Drive</p></div>
+</div>
+<aside>ทบทวนแบบฝึกหัดวงจรขับปั๊มน้ำ (229844 และ 239839) ใช้ปั๊มตัวเดิม 15 V 0.4 A เราจะไล่ตรวจทีละข้อ 1 ถึง 4 ทุกข้อเริ่มจากชิ้นส่วนที่ไม่ผ่าน แล้วดูว่าแก้อย่างไร ข้อ 1 และ 2 แก้ด้วยการเปลี่ยนเบอร์ ข้อ 3 แก้ด้วยฮีตซิงก์ ส่วนข้อ 4 ไม่เปลี่ยนเบอร์ แต่เพิ่มวงจรขับอีกชั้น ชิ้นส่วนที่ใช้ส่วนใหญ่เป็นเบอร์ที่นักศึกษาเลือกกันมากในงานที่ส่ง</aside>
+</section>
+<section id="setup" class="step" data-transition="fade">
+<p class="eyebrow">The exercise</p>
+<h2>One pump, one pin, four checks</h2>
+<div class="setup-grid" style="grid-template-columns:560px 1fr">
+<div class="loadcard">
+<p class="eyebrow">The load</p>
+<p class="big">15 V<br>0.4 A</p>
+<p>DC pump, 6 W, low side</p>
+<p class="eyebrow" style="margin-top:16px">What drives the switch</p>
+<p class="big">3.3 V<br>20 mA</p>
+<p>ESP32 GPIO, at most</p>
+</div>
+<div>
+<div class="checks">
+<div class="checkrow headrow" style="grid-template-columns:220px 1fr 1fr"><p>Check</p><p>BJT</p><p>MOSFET</p></div>
+<div class="checkrow" style="grid-template-columns:220px 1fr 1fr; --i:0"><p class="cname k1">1 Voltage</p><p class="cell">VCEO more than 15 V</p><p class="cell">VDS more than 15 V</p></div>
+<div class="checkrow" style="grid-template-columns:220px 1fr 1fr; --i:1"><p class="cname k2">2 Current</p><p class="cell">IC at least 0.4 A</p><p class="cell">ID at least 0.4 A</p></div>
+<div class="checkrow" style="grid-template-columns:220px 1fr 1fr; --i:2"><p class="cname k3">3 Power</p><p class="cell">VCE(sat) × 0.4 A within PD in free air</p><p class="cell">0.4² × RDS(on) within PD in free air</p></div>
+<div class="checkrow" style="grid-template-columns:220px 1fr 1fr; --i:3"><p class="cname k4">4 Drive</p><p class="cell">0.4 A ÷ hFE(min) × 1.5 within 20 mA</p><p class="cell">RDS(on) listed at a VGS of 3.3 V or less</p></div>
+</div>
+<p class="bands">Power: up to half of PD is <b>OK</b>, half to all of it is <b>Tight</b>, more is <b>Fail</b>.</p>
+</div>
+</div>
+<aside>โจทย์เดิม: ปั๊ม 15 VDC 0.4 A (6 W) ต่อแบบ Low-side switch ขาที่สั่งงานคือ GPIO ของ ESP32 ซึ่งให้แรงดัน 3.3 V และจ่ายกระแสได้ไม่เกินประมาณ 20 mA ทรานซิสเตอร์ใช้ได้ก็ต่อเมื่อผ่านครบทั้ง 4 ข้อ ข้อ 3 ให้ใช้ PD แบบ free air (Ta = 25 °C) ไม่ใช่ค่าที่ Tc = 25 °C ซึ่งต้องมีฮีตซิงก์ ห้องเราอุณหภูมิ 30–40 °C จึงถือว่าเกินครึ่งของ PD คือ Tight ข้อ 4 ของ MOSFET ต้องดู RDS(on) ที่ VGS ไม่เกิน 3.3 V ส่วน VGS(th) ใช้ตัดสินไม่ได้</aside>
+</section>
+<section id="v-fail-q" class="step withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k1">Check 1 · Voltage</p>
+<h2>Can it hold off 15 V?</h2>
+<p class="rule"><b>VCEO or VDS more than 15 V</b> · Absolute Maximum Ratings</p>
+<div class="pair">
+<div class="card is-ask" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">Not from the reports</p></div>
+<h3 class="part">ZXTN25012EFH</h3>
+<p class="pkg">Diodes Inc · SOT-23 · rated 6 A</p>
+<div class="valrow"><p class="big">12 V</p><p class="need">VCEO · needs more than 15 V</p></div>
+<div class="verdict v-ask"><p>Pass or fail?</p></div>
+<div class="track"><p class="chip c-ask">1 ?</p><p class="chip">2</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+<div class="card is-ask" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">6 reports</p></div>
+<h3 class="part">2N7002</h3>
+<p class="pkg">onsemi · SOT-23</p>
+<div class="valrow"><p class="big">60 V</p><p class="need">VDS · needs more than 15 V</p></div>
+<div class="verdict v-ask"><p>Pass or fail?</p></div>
+<div class="track"><p class="chip c-ask">1 ?</p><p class="chip">2</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>ถามก่อน: ข้อ 1 แรงดัน ค่าจาก datasheet อยู่บนสไลด์แล้ว VCEO ของ ZXTN25012EFH คือ 12 V และ VDS ของ 2N7002 คือ 60 V ให้นักศึกษาตัดสินว่าแต่ละตัวทนแรงดัน 15 V ของปั๊มได้หรือไม่ แล้วเฉลยในสไลด์ถัดไป</aside>
+</section>
+<section id="v-fail" class="step withfoot answer" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k1">Check 1 · Voltage</p>
+<h2>Can it hold off 15 V?</h2>
+<p class="rule"><b>VCEO or VDS more than 15 V</b> · Absolute Maximum Ratings</p>
+<div class="pair">
+<div class="card is-fail" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">Not from the reports</p></div>
+<h3 class="part">ZXTN25012EFH</h3>
+<p class="pkg">Diodes Inc · SOT-23 · rated 6 A</p>
+<div class="valrow"><p class="big">12 V</p><p class="need">VCEO · needs more than 15 V</p></div>
+<div class="verdict v-fail"><p>Fail: 12 V is less than 15 V</p></div>
+<div class="track"><p class="chip c-fail">1 Fail</p><p class="chip">2</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+<div class="card is-ok" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">6 reports</p></div>
+<h3 class="part">2N7002</h3>
+<p class="pkg">onsemi · SOT-23</p>
+<div class="valrow"><p class="big">60 V</p><p class="need">VDS · needs more than 15 V</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip">2</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>ข้อ 1 ดูจาก Absolute Maximum Ratings: VCEO ของ BJT หรือ VDS ของ MOSFET ต้องมากกว่าแรงดันแหล่งจ่ายของโหลด ตอนทรานซิสเตอร์ปิด แรงดัน 15 V เกือบทั้งหมดตกคร่อมขา C–E (หรือ D–S) ZXTN25012EFH ทนได้เพียง 12 V จึงไม่ผ่าน ทั้งที่รับกระแสได้ถึง 6 A ตัวเลขกระแสสูงไม่ได้ช่วยข้อนี้ ส่วน 2N7002 ทนได้ 60 V ผ่าน ในงานที่ส่งมาไม่มี BJT เบอร์ใดตกข้อ 1 จึงยกเบอร์นี้มาเป็นตัวอย่าง (Diodes Inc, LCSC C780920) 2N7002 มี 6 รายงานเลือกเป็นตัวที่ใช้ไม่ได้ ให้จำไว้ เดี๋ยวจะเห็นว่าตกข้อไหน</aside>
+</section>
+<section id="v-fix-q" class="step withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k1">Check 1 · Voltage · change the part</p>
+<h2>Can it hold off 15 V?</h2>
+<p class="rule"><b>VCEO or VDS more than 15 V</b> · Absolute Maximum Ratings</p>
+<div class="pair">
+<div class="card is-ask" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag new">New part</p></div>
+<h3 class="part">SS8050</h3>
+<p class="pkg">JSCJ · SOT-23 · in 46 schematics</p>
+<div class="valrow"><p class="big">25 V</p><p class="need">VCEO · needs more than 15 V</p></div>
+<div class="verdict v-ask"><p>Pass or fail?</p></div>
+<div class="track"><p class="chip c-ask">1 ?</p><p class="chip">2</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+<div class="card is-kept" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">Kept</p></div>
+<h3 class="part">2N7002</h3>
+<p class="pkg">onsemi · SOT-23</p>
+<div class="valrow"><p class="big">60 V</p><p class="need">VDS · needs more than 15 V</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip">2</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>ถามก่อน: เปลี่ยน BJT เป็น SS8050 ซึ่งเป็นเบอร์ที่ใช้มากที่สุดในงานที่ส่ง (46 วงจร) VCEO 25 V ผ่านข้อ 1 หรือไม่ ส่วน 2N7002 ผ่านข้อ 1 ไปแล้ว เก็บไว้ใช้ต่อ</aside>
+</section>
+<section id="v-fix" class="step withfoot answer" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k1">Check 1 · Voltage · change the part</p>
+<h2>Can it hold off 15 V?</h2>
+<p class="rule"><b>VCEO or VDS more than 15 V</b> · Absolute Maximum Ratings</p>
+<div class="pair">
+<div class="card is-ok" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag new">New part</p></div>
+<h3 class="part">SS8050</h3>
+<p class="pkg">JSCJ · SOT-23 · in 46 schematics</p>
+<div class="valrow"><p class="big">25 V</p><p class="need">VCEO · needs more than 15 V</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip">2</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+<div class="card is-kept" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">Kept</p></div>
+<h3 class="part">2N7002</h3>
+<p class="pkg">onsemi · SOT-23</p>
+<div class="valrow"><p class="big">60 V</p><p class="need">VDS · needs more than 15 V</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip">2</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>แก้ข้อ 1 ด้วยการเปลี่ยนเบอร์ เพราะค่าทนแรงดันเป็นคุณสมบัติของชิ้นส่วน วงจรช่วยไม่ได้ เปลี่ยนเป็น SS8050 ซึ่งเป็นเบอร์ที่ใช้มากที่สุดในงานที่ส่ง (ตระกูล 8050 อยู่ใน 46 schematic) VCEO 25 V มากกว่า 15 V ผ่าน ค่าจาก Datasheet ของ JSCJ (LCSC C2150) 2N7002 ผ่านข้อ 1 อยู่แล้ว เก็บไว้ไปตรวจข้อ 2 ต่อ</aside>
+</section>
+<section id="i-fail-q" class="step withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k2">Check 2 · Current</p>
+<h2>Can it carry 0.4 A?</h2>
+<p class="rule"><b>IC or ID at least 0.4 A</b>, continuous · Absolute Maximum Ratings</p>
+<div class="pair">
+<div class="card is-ask" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">Kept</p></div>
+<h3 class="part">SS8050</h3>
+<p class="pkg">JSCJ · SOT-23 · in 46 schematics</p>
+<div class="valrow"><p class="big">1.5 A</p><p class="need">IC · needs at least 0.4 A</p></div>
+<div class="verdict v-ask"><p>Pass or fail?</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ask">2 ?</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+<div class="card is-ask" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">Kept</p></div>
+<h3 class="part">2N7002</h3>
+<p class="pkg">onsemi · SOT-23</p>
+<div class="valrow"><p class="big">0.115 A</p><p class="need">ID · needs at least 0.4 A</p></div>
+<div class="verdict v-ask"><p>Pass or fail?</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ask">2 ?</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>ถามก่อน: ข้อ 2 กระแส ทั้งสองตัวผ่านข้อ 1 แล้ว IC ของ SS8050 คือ 1.5 A และ ID ของ 2N7002 คือ 0.115 A แบบต่อเนื่อง ให้ตัดสินว่ารับ 0.4 A ได้หรือไม่ ชวนสังเกตว่าต้องใช้ค่าต่อเนื่อง (continuous) ไม่ใช่ค่าพัลส์ซึ่งสูงกว่า</aside>
+</section>
+<section id="i-fail" class="step withfoot answer" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k2">Check 2 · Current</p>
+<h2>Can it carry 0.4 A?</h2>
+<p class="rule"><b>IC or ID at least 0.4 A</b>, continuous · Absolute Maximum Ratings</p>
+<div class="pair">
+<div class="card is-ok" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">Kept</p></div>
+<h3 class="part">SS8050</h3>
+<p class="pkg">JSCJ · SOT-23 · in 46 schematics</p>
+<div class="valrow"><p class="big">1.5 A</p><p class="need">IC · needs at least 0.4 A</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+<div class="card is-fail" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">Kept</p></div>
+<h3 class="part">2N7002</h3>
+<p class="pkg">onsemi · SOT-23</p>
+<div class="valrow"><p class="big">0.115 A</p><p class="need">ID · needs at least 0.4 A</p></div>
+<div class="verdict v-fail"><p>Fail: 115 mA is less than 0.4 A</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-fail">2 Fail</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>ข้อ 2 ใช้กระแสต่อเนื่อง ไม่ใช่กระแส pulse SS8050 รับได้ 1.5 A ผ่าน 2N7002 ของ onsemi รับได้เพียง 115 mA ไม่ผ่าน ของ Nexperia ได้ 300 mA (วัดที่ขาบัดกรี ไม่ใช่ในอากาศ) ก็ยังไม่ถึง 0.4 A อยู่ดี 2N7002 เป็น MOSFET ตัวเล็กสำหรับสัญญาณ ไม่ได้ออกแบบมาขับโหลด มี 6 รายงานเลือกเป็นตัวที่ใช้ไม่ได้ ซึ่งถูก แต่โจทย์ขอตัวที่ผ่านข้อ 1 และ 2 แล้วตกข้อ 3 หรือ 4 มี 9 รายงานที่ตัวใช้ไม่ได้ตกตั้งแต่ข้อ 1 หรือ 2 จึงไม่ตรงโจทย์</aside>
+</section>
+<section id="i-fix-q" class="step withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k2">Check 2 · Current · change the part</p>
+<h2>Can it carry 0.4 A?</h2>
+<p class="rule"><b>IC or ID at least 0.4 A</b>, continuous · Absolute Maximum Ratings</p>
+<div class="pair">
+<div class="card is-kept" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">Kept</p></div>
+<h3 class="part">SS8050</h3>
+<p class="pkg">JSCJ · SOT-23 · in 46 schematics</p>
+<div class="valrow"><p class="big">1.5 A</p><p class="need">IC · needs at least 0.4 A</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+<div class="card is-ask" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag new">New part</p></div>
+<h3 class="part">AO3402</h3>
+<p class="pkg">Alpha &amp; Omega · SOT-23 · VDS 30 V</p>
+<div class="valrow"><p class="big">4 A</p><p class="need">ID · needs at least 0.4 A</p></div>
+<div class="verdict v-ask"><p>Pass or fail?</p></div>
+<div class="track"><p class="chip c-ask">1 ?</p><p class="chip c-ask">2 ?</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>ถามก่อน: เปลี่ยน MOSFET เป็น AO3402 (32 วงจร) ID 4 A และ VDS 30 V ให้ตัดสินทั้งข้อ 2 และย้อนตรวจข้อ 1 เพราะเป็นชิ้นส่วนใหม่ ส่วน SS8050 ผ่านข้อ 2 แล้ว เก็บไว้</aside>
+</section>
+<section id="i-fix" class="step withfoot answer" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k2">Check 2 · Current · change the part</p>
+<h2>Can it carry 0.4 A?</h2>
+<p class="rule"><b>IC or ID at least 0.4 A</b>, continuous · Absolute Maximum Ratings</p>
+<div class="pair">
+<div class="card is-kept" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">Kept</p></div>
+<h3 class="part">SS8050</h3>
+<p class="pkg">JSCJ · SOT-23 · in 46 schematics</p>
+<div class="valrow"><p class="big">1.5 A</p><p class="need">IC · needs at least 0.4 A</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+<div class="card is-ok" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag new">New part</p></div>
+<h3 class="part">AO3402</h3>
+<p class="pkg">Alpha &amp; Omega · SOT-23 · in 32 schematics</p>
+<div class="valrow"><p class="big">4 A</p><p class="need">ID · needs at least 0.4 A</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK, and VDS 30 V passes check 1</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip">3</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>เปลี่ยน MOSFET เป็น AO3402 ซึ่งเป็นเบอร์ที่ใช้มากที่สุด (AO3402 และ DMG3402 รวม 32 schematic) ID 4 A ที่ Ta = 25 °C ผ่าน และเมื่อเปลี่ยนเบอร์แล้วต้องย้อนตรวจข้อ 1 ใหม่ด้วย VDS 30 V มากกว่า 15 V ผ่าน ค่าจาก Datasheet ของ AOS Rev 6.1 ตอนนี้เรามี SS8050 และ AO3402 ที่ผ่านข้อ 1 และ 2 แล้ว ไปตรวจข้อ 3 ต่อ</aside>
+</section>
+<section id="power-q" class="step withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k3">Check 3 · Power</p>
+<h2>Can it take the heat?</h2>
+<p class="rule"><b>Loss in the switch within PD in free air</b> · half or less is OK</p>
+<div class="pair">
+<div class="card is-ask" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">Kept</p></div>
+<div class="partrow"><h3 class="part">SS8050</h3><p class="pd"><span class="pdk">PD</span>0.3 W<span class="pdn">free air</span></p></div>
+<p class="calc">0.5 V × 0.4 A = ? W</p>
+<div class="valrow"><p class="big">?%</p><p class="need">of the 0.3 W PD</p></div>
+<div class="verdict v-ask"><p>Pass or fail?</p></div>
+<p class="pkg">VCE(sat) 0.5 V is the datasheet maximum</p>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip c-ask">3 ?</p><p class="chip">4</p></div>
+</div>
+<div class="card is-ask" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">Kept</p></div>
+<div class="partrow"><h3 class="part">AO3402</h3><p class="pd"><span class="pdk">PD</span>1.4 W<span class="pdn">free air</span></p></div>
+<p class="calc">0.4² × 0.085 Ω = ? W</p>
+<div class="valrow"><p class="big">?%</p><p class="need">of the 1.4 W PD</p></div>
+<div class="verdict v-ask"><p>Pass or fail?</p></div>
+<p class="pkg">RDS(on) 85 mΩ is listed at VGS 2.5 V</p>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip c-ask">3 ?</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>ถามก่อน: ข้อ 3 ความร้อน ค่า VCE(sat), RDS(on) และ PD จาก datasheet อยู่บนสไลด์แล้ว ให้นักศึกษาคำนวณกำลังสูญเสียในสวิตช์ BJT ใช้ VCE(sat) × 0.4 A MOSFET ใช้ 0.4² × RDS(on) แล้วเทียบกับ PD แบบ free air ไม่เกินครึ่งถือว่าผ่าน ครึ่งถึงเต็มคือ Tight เกินคือไม่ผ่าน</aside>
+</section>
+<section id="power" class="step withfoot answer" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k3">Check 3 · Power</p>
+<h2>Can it take the heat?</h2>
+<p class="rule"><b>Loss in the switch within PD in free air</b> · half or less is OK</p>
+<div class="pair">
+<div class="card is-tight" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">Kept</p></div>
+<div class="partrow"><h3 class="part">SS8050</h3><p class="pd"><span class="pdk">PD</span>0.3 W<span class="pdn">free air</span></p></div>
+<p class="calc">0.5 V × 0.4 A = 0.2 W</p>
+<div class="valrow"><p class="big">67%</p><p class="need">of the 0.3 W PD</p></div>
+<div class="verdict v-tight"><x-icon name="Warning"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 22 20H2Z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/></svg></x-icon><p>Tight: needs a heatsink</p></div>
+<p class="pkg">On SOT-23, the heatsink is copper area on the PCB</p>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip c-tight">3 Tight</p><p class="chip">4</p></div>
+</div>
+<div class="card is-ok" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">Kept</p></div>
+<div class="partrow"><h3 class="part">AO3402</h3><p class="pd"><span class="pdk">PD</span>1.4 W<span class="pdn">free air</span></p></div>
+<p class="calc">0.4² × 0.085 Ω = 0.014 W</p>
+<div class="valrow"><p class="big">1%</p><p class="need">of the 1.4 W PD</p></div>
+<div class="verdict v-ok"><x-icon name="Check"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg></x-icon><p>OK</p></div>
+<p class="pkg">RDS(on) 85 mΩ is listed at VGS 2.5 V</p>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip c-ok">3 OK</p><p class="chip">4</p></div>
+</div>
+</div>
+<aside>SS8050: VCE(sat) สูงสุด 0.5 V (Datasheet วัดที่ IC 800 mA ที่ 0.4 A ค่าจริงต่ำกว่านี้ จึงเป็นการประมาณแบบปลอดภัย) คูณ 0.4 A ได้ 0.2 W ส่วน PD ของตัวถัง SOT-23 ในอากาศคือ 0.3 W ใช้ไป 67% เกินครึ่ง จึงเป็น Tight ห้องเราร้อน 30–40 °C ไม่ใช่ 25 °C ต้องช่วยระบายความร้อน สำหรับชิ้นส่วน SMD ฮีตซิงก์คือพื้นที่ทองแดงบน PCB ที่ขา C หรือเลือก SS8050 ตัวถัง TO-92 ซึ่ง PD 1 W (onsemi) ใช้ไปเพียง 20% ในรายงานมี 33 ฉบับที่ BJT ตัวที่ใช้ได้อยู่ในช่วง Tight แบบนี้
+
+AO3402: 0.4² × 0.085 Ω = 0.014 W จาก 1.4 W ประมาณ 1% ใช้ RDS(on) ที่ VGS 2.5 V ตามกฎข้อ 3 (ค่าที่ VGS ตรงกับข้อ 4) ค่า PD 1.4 W นี้คิดจาก RθJA แบบ t ≤ 10 s ถ้าเปิดต่อเนื่องใช้ 125 °C/W ได้ราว 1 W ก็ยังเหลือเฟือ MOSFET ที่เปิดเต็มที่แทบไม่ร้อนที่กระแสระดับนี้</aside>
+</section>
+<section id="d-fail" class="step withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k4">Check 4 · Drive</p>
+<h2>Can a 3.3 V, 20 mA pin turn it fully on?</h2>
+<p class="rule">Our SS8050 (15 mA) and AO3402 (RDS(on) at 2.5 V) pass. Two popular “won’t work” picks don’t.</p>
+<div class="pair">
+<div class="card is-fail" style="--i:0">
+<div class="cardhead"><p class="kind">BJT · NPN</p><p class="tag">15 reports</p></div>
+<h3 class="part">MJE13003</h3>
+<p class="pkg">onsemi · TO-126 · hFE min 8 at 0.5 A</p>
+<div class="valrow"><p class="big">75 mA</p><p class="need">0.4 A ÷ 8 × 1.5 · the pin gives 20 mA</p></div>
+<div class="verdict v-fail"><p>Fail: needs more current</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip c-ok">3 OK</p><p class="chip c-fail">4 Fail</p></div>
+</div>
+<div class="card is-fail" style="--i:1">
+<div class="cardhead"><p class="kind">MOSFET · N-channel</p><p class="tag">39 reports</p></div>
+<h3 class="part">IRFZ44N</h3>
+<p class="pkg">Infineon · TO-220 · VGS(th) up to 4.0 V</p>
+<div class="valrow"><p class="big">10 V</p><p class="need">the only VGS with an RDS(on) · the pin gives 3.3 V</p></div>
+<div class="verdict v-fail"><p>Fail: needs more voltage</p></div>
+<div class="track"><p class="chip c-ok">1 OK</p><p class="chip c-ok">2 OK</p><p class="chip">3 if fully on</p><p class="chip c-fail">4 Fail</p></div>
+</div>
+</div>
+<aside>SS8050 ที่ใช้มาผ่านข้อ 4: 0.4 A ÷ 40 (hFE min ที่ 800 mA) = 10 mA เผื่อ 1.5 เท่าได้ 15 mA ไม่เกิน 20 mA AO3402 มี RDS(on) ที่ VGS 2.5 V จึงผ่าน
+
+สองเบอร์บนสไลด์เป็นตัวที่นักศึกษาเลือกเป็น “ใช้ไม่ได้” มากที่สุด MJE13003 (15 รายงาน) ผ่านข้อ 1–3: 400 V, 1.5 A, 0.5 V × 0.4 A = 0.2 W จาก 1.4 W แต่ hFE ต่ำสุดเพียง 8 ที่ 0.5 A ต้องการกระแสเบส 50 mA เผื่อแล้ว 75 mA เกิน 20 mA แม้ไม่เผื่อก็เกิน IRFZ44N (39 รายงาน) ผ่านข้อ 1–2: 55 V, 49 A (ค่านี้ที่ Tc = 25 °C) ข้อ 3 ผ่านเฉพาะเมื่อเปิดเต็มที่ Datasheet ให้ RDS(on) แถวเดียวที่ VGS 10 V และ VGS(th) สูงได้ถึง 4.0 V มากกว่า 3.3 V ด้วยซ้ำ ไม่ผ่าน
+
+คราวนี้ไม่เปลี่ยนเบอร์ แต่เพิ่มทรานซิสเตอร์ตัวเล็กมาช่วยขับ BJT ต้องการกระแสเพิ่ม MOSFET ต้องการแรงดันเพิ่ม</aside>
+</section>
+<section id="d-fix-bjt" class="fix withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k4">Check 4 · Drive · change the circuit, BJT</p>
+<h2>More current: a small BJT in front</h2>
+<div class="fixgrid">
+<div class="schem">
+<svg aria-label="Darlington driver: the ESP32 GPIO drives an SS8050 through RB 1 kΩ, with a 10 kΩ pull-down to ground. The SS8050 emitter feeds the base of the MJE13003. Both collectors join at the pump, which goes to +15 V. The MJE13003 emitter goes to ground." style="position:absolute; left:0; top:0" width="1000" height="640" viewBox="0 0 1000 640">
+<rect x="380" y="198" width="318" height="264" rx="20" fill="none" stroke="#6B44A6" stroke-width="3" stroke-dasharray="12 10"/>
+<g fill="none" stroke="#1A2233" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M640 56 V108"/>
+<path d="M640 192 V345"/>
+<path d="M600 372 L640 345"/>
+<path d="M600 408 L640 435 V560"/>
+<path d="M460 225 H640"/>
+<path d="M420 252 L460 225"/>
+<path d="M420 288 L460 315 V390 H600"/>
+<path d="M130 270 H220"/>
+<path d="M340 270 H420"/>
+<path d="M365 270 V340"/>
+<path d="M365 450 V560 H640"/>
+<path d="M500 560 V580"/>
+<path d="M470 580 H530"/>
+<path d="M480 592 H520"/>
+<path d="M490 604 H510"/>
+<rect x="220" y="252" width="120" height="36" fill="#FDFCF8"/>
+<rect x="347" y="340" width="36" height="110" fill="#FDFCF8"/>
+<circle cx="640" cy="150" r="42" fill="#FDFCF8"/>
+</g>
+<g fill="none" stroke="#1A2233" stroke-width="3">
+<circle cx="442" cy="270" r="55"/>
+<circle cx="622" cy="390" r="55"/>
+</g>
+<g stroke="#1A2233" stroke-width="8" stroke-linecap="round">
+<path d="M420 235 V305"/>
+<path d="M600 355 V425"/>
+</g>
+<g fill="#1A2233">
+<polygon points="460,315 442,313 451,299"/>
+<polygon points="640,435 622,433 631,419"/>
+<circle cx="640" cy="225" r="7"/>
+<circle cx="365" cy="270" r="7"/>
+</g>
+<g fill="#FDFCF8" stroke="#1A2233" stroke-width="3">
+<circle cx="124" cy="270" r="6"/>
+<circle cx="640" cy="50" r="6"/>
+</g>
+<g fill="#B83227">
+<polygon points="196,270 178,260 178,280"/>
+<polygon points="556,390 538,380 538,400"/>
+<polygon points="640,520 630,502 650,502"/>
+</g>
+</svg>
+<p class="lbl mono" style="left:660px; top:36px; width:120px">+15 V</p>
+<p class="lbl mono" style="left:629px; top:135px; width:30px">M</p>
+<p class="lbl" style="left:700px; top:120px; width:280px">Pump<br>15 V · 0.4 A</p>
+<p class="lbl mono" style="left:330px; top:150px; width:140px">SS8050</p>
+<p class="lbl mono" style="left:715px; top:370px; width:200px">MJE13003</p>
+<p class="lbl" style="left:715px; top:420px; width:260px; color:#6B44A6; font-weight:700">Darlington pair</p>
+<p class="lbl" style="left:205px; top:208px; width:160px">RB 1 kΩ</p>
+<p class="lbl" style="left:255px; top:380px; width:85px">10 kΩ</p>
+<p class="lbl" style="left:20px; top:240px; width:100px">ESP32<br>GPIO</p>
+<p class="lbl" style="left:540px; top:588px; width:80px">GND</p>
+<p class="lbl" style="left:132px; top:284px; width:110px; color:#B83227; font-weight:700">0.42 mA</p>
+<p class="lbl" style="left:470px; top:398px; width:90px; color:#B83227; font-weight:700">50 mA</p>
+<p class="lbl" style="left:658px; top:492px; width:90px; color:#B83227; font-weight:700">0.4 A</p>
+</div>
+<div class="notes">
+<div class="note" style="--i:0">
+<h3>The pin drives only the small BJT</h3>
+<p>The SS8050’s emitter current is the MJE13003’s base current. Both collectors take their current from the pump, not from the pin.</p>
+</div>
+<div class="note" style="--i:1">
+<h3>Work back from the pump</h3>
+<p class="calc">0.4 A ÷ 8 = 50 mA</p>
+<p class="calc">50 mA ÷ 120 = 0.42 mA</p>
+<p>The gains multiply: 8 × 120 = 960. With the 1.5× margin, the pin gives 0.63 mA, not 75 mA.</p>
+</div>
+<div class="note" style="--i:2">
+<h3>RB = 1 kΩ</h3>
+<p>Two VBE drops leave 1.3–1.7 V across RB: 1.3–1.7 mA from the pin, far under 20 mA.</p>
+</div>
+</div>
+</div>
+<aside>Darlington ทำงานอย่างไร: ขา GPIO ไม่ได้ขับ MJE13003 โดยตรงแล้ว แต่ขับเบสของ SS8050 แทน กระแสที่ไหลออกจากขา E ของ SS8050 คือกระแสเบสของ MJE13003 พอดี ส่วนขา C ของทั้งสองตัวต่อเข้าที่ปั๊มด้วยกัน กระแสก้อนใหญ่ทั้งหมดจึงมาจากแหล่ง 15 V ผ่านปั๊ม ไม่ได้มาจากขา GPIO
+
+คิดย้อนจากโหลด (ตัวเลขสีแดงบนวงจร): ปั๊มต้องการ 0.4 A MJE13003 มี hFE ต่ำสุด 8 ที่ 0.5 A จึงต้องการกระแสเบส 0.4 A ÷ 8 = 50 mA กระแส 50 mA นี้ SS8050 จ่ายให้ได้ โดยใช้กระแสเบสเพียง 50 mA ÷ 120 ≈ 0.42 mA (hFE ต่ำสุดของ SS8050 คือ 120 ที่ 100 mA) อัตราขยายจึงคูณกัน 8 × 120 = 960 เผื่อ 1.5 เท่าได้ 0.63 mA จากเดิมที่ MJE13003 ตัวเดียวต้องการ 75 mA
+
+R_B: กระแสต้องผ่าน VBE สองชั้น (ราว 0.8 V + 1.0 V หรือรวมได้ถึง 2.0 V) เหลือแรงดันคร่อม R_B ประมาณ 1.3–1.7 V เลือก 1 kΩ ได้กระแส 1.3–1.7 mA ต่ำกว่า 20 mA มาก ขับเกินไว้ไม่เสียหาย และแม้ขาเหลือ 2.6 V ก็ยังได้ราว 0.6 mA มากกว่า 0.42 mA ที่ต้องการ ตัวต้านทาน 10 kΩ ดึงเบส SS8050 ลงกราวด์ให้ปั๊มปิดตอนบูต TIP120 และ TIP122 คือ Darlington ที่รวมสองตัวไว้ในตัวถังเดียว</aside>
+</section>
+<section id="d-fix-mos" class="fix withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow k4">Check 4 · Drive · change the circuit, MOSFET</p>
+<h2>More voltage: pull the gate up to 15 V</h2>
+<div class="fixgrid">
+<div class="schem">
+<svg aria-label="Gate driver: the ESP32 GPIO, held at 3.3 V by a 10 kΩ pull-up, drives an SS8050 through RB 4.7 kΩ. The SS8050 collector is the gate node G, which a 10 kΩ pull-up holds at +15 V. G drives the IRFZ44N gate. The pump sits between +15 V and the IRFZ44N drain; its source goes to ground." style="position:absolute; left:0; top:0" width="1000" height="640" viewBox="0 0 1000 640">
+<g fill="none" stroke="#1A2233" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M640 46 V108"/>
+<path d="M500 75 H640"/>
+<path d="M640 192 V347 H605"/>
+<path d="M605 412 H640 V590"/>
+<path d="M605 380 H640 V412"/>
+<path d="M460 380 H585"/>
+<path d="M500 75 V110"/>
+<path d="M500 230 V380"/>
+<path d="M420 452 L460 425 V380"/>
+<path d="M420 488 L460 515 V590"/>
+<path d="M130 470 H220"/>
+<path d="M340 470 H420"/>
+<path d="M170 290 V330"/>
+<path d="M170 400 V470"/>
+<path d="M460 590 H640"/>
+<path d="M500 590 V605"/>
+<path d="M470 605 H530"/>
+<path d="M480 616 H520"/>
+<path d="M490 627 H510"/>
+<rect x="482" y="110" width="36" height="120" fill="#FDFCF8"/>
+<rect x="220" y="452" width="120" height="36" fill="#FDFCF8"/>
+<rect x="152" y="330" width="36" height="70" fill="#FDFCF8"/>
+<circle cx="640" cy="150" r="42" fill="#FDFCF8"/>
+</g>
+<g fill="none" stroke="#1A2233" stroke-width="3">
+<circle cx="442" cy="470" r="55"/>
+<circle cx="622" cy="380" r="55"/>
+</g>
+<g stroke="#1A2233" stroke-width="8" stroke-linecap="round">
+<path d="M420 435 V505"/>
+</g>
+<g stroke="#1A2233" stroke-width="6" stroke-linecap="round">
+<path d="M585 345 V415"/>
+<path d="M605 335 V358"/>
+<path d="M605 370 V390"/>
+<path d="M605 402 V425"/>
+</g>
+<g fill="#1A2233">
+<polygon points="460,515 442,513 451,499"/>
+<polygon points="609,380 625,372 625,388"/>
+<circle cx="640" cy="75" r="7"/>
+<circle cx="500" cy="380" r="7"/>
+<circle cx="170" cy="470" r="7"/>
+</g>
+<g fill="#FDFCF8" stroke="#1A2233" stroke-width="3">
+<circle cx="124" cy="470" r="6"/>
+<circle cx="170" cy="284" r="6"/>
+<circle cx="640" cy="40" r="6"/>
+</g>
+</svg>
+<p class="lbl mono" style="left:660px; top:26px; width:120px">+15 V</p>
+<p class="lbl mono" style="left:629px; top:135px; width:30px">M</p>
+<p class="lbl" style="left:700px; top:120px; width:280px">Pump<br>15 V · 0.4 A</p>
+<p class="lbl" style="left:360px; top:140px; width:110px">10 kΩ<br>pull-up</p>
+<p class="lbl mono" style="left:506px; top:338px; width:30px">G</p>
+<p class="lbl mono" style="left:690px; top:365px; width:200px">IRFZ44N</p>
+<p class="lbl mono" style="left:500px; top:500px; width:120px">SS8050</p>
+<p class="lbl" style="left:190px; top:410px; width:170px">RB 4.7 kΩ</p>
+<p class="lbl" style="left:24px; top:338px; width:122px">10 kΩ<br>pull-up</p>
+<p class="lbl mono" style="left:186px; top:268px; width:120px">+3.3 V</p>
+<p class="lbl" style="left:20px; top:440px; width:100px">ESP32<br>GPIO</p>
+<p class="lbl" style="left:545px; top:598px; width:80px">GND</p>
+</div>
+<div class="notes">
+<div class="note" style="--i:0">
+<h3>The gate gets 15 V</h3>
+<p>The pull-up lifts G to 15 V, under the ±20 V gate limit. RDS(on) is now the 10 V row.</p>
+<p class="calc">0.4² × 0.0175 Ω = 2.8 mW</p>
+</div>
+<div class="note warn" style="--i:1">
+<h3>The logic is inverted</h3>
+<p>GPIO HIGH: NPN on, G at 0 V, pump <b>off</b>.</p>
+<p>GPIO LOW: NPN off, G at 15 V, pump <b>on</b>.</p>
+</div>
+<div class="note" style="--i:2">
+<h3>Booting: the pump stays off</h3>
+<p>The pin floats while the ESP32 boots. The pull-up to 3.3 V keeps the NPN on and the pump off.</p>
+</div>
+<div class="note warn" style="--i:3">
+<h3>In code, ON = LOW</h3>
+<p>Write the pin HIGH first thing in setup(). Avoid boot pins such as GPIO 12.</p>
+</div>
+</div>
+</div>
+<aside>IRFZ44N ต้องการ VGS 10 V จึงจะมีค่า RDS(on) ใน Datasheet ขา GPIO ให้ได้แค่ 3.3 V เราจึงใช้ SS8050 ตัวเดิมเป็นตัวยกแรงดัน ตัวต้านทาน 10 kΩ ดึงจุด G ขึ้นไปที่ 15 V ของแหล่งจ่ายปั๊ม เมื่อ NPN ปิด เกตได้ 15 V ซึ่งไม่เกิน ±20 V ของ VGS สูงสุด MOSFET เปิดเต็มที่ ใช้ RDS(on) 17.5 mΩ ที่ 10 V คิดความร้อน 0.4² × 0.0175 = 2.8 mW จาก PD ในอากาศ 2.42 W ผ่านสบาย ถ้าแหล่งจ่ายเกิน 20 V ต้องเพิ่มซีเนอร์หรือตัวแบ่งแรงดันเพื่อจำกัด VGS
+
+ข้อเสียของวงจรนี้คือกลับลอจิก GPIO เป็น HIGH ทรานซิสเตอร์นำ ดึง G ลงเหลือ 0 V ปั๊มดับ GPIO เป็น LOW ทรานซิสเตอร์ปิด ตัวต้านทาน 10 kΩ ดึง G ขึ้นไป 15 V ปั๊มทำงาน ในโค้ดจึงต้องเขียน ON = LOW
+
+ช่วงบูต: ขณะ ESP32 รีเซ็ตหรือบูต ขา GPIO ยังไม่ถูกตั้งค่า ปล่อยลอย ถ้าไม่มีอะไรช่วย ทรานซิสเตอร์จะปิด เกตได้ 15 V และปั๊มเปิดทุกครั้งที่บอร์ดรีเซ็ต จึงใส่ตัวต้านทาน 10 kΩ ดึงขา GPIO ขึ้นไป 3.3 V ตอนขาลอย กระแส (3.3 − 0.7) ÷ (10 k + 4.7 k) ≈ 0.18 mA ไหลเข้าเบส มากกว่าที่ต้องการราว 13 µA (15 V ÷ 10 kΩ = 1.5 mA หารด้วย hFE 120) มาก NPN จึงนำ ปั๊มดับ เมื่อโปรแกรมสั่ง LOW ขาจะดึงตัวต้านทานลงเองโดยกินกระแสแค่ 0.33 mA
+
+ต้องใส่ตัวดึงขึ้นที่ฝั่งขา GPIO ก่อน R_B ห้ามใส่ที่เบสโดยตรง เพราะเมื่อขาเป็น LOW เบสจะอยู่ที่จุดแบ่งแรงดัน 3.3 × 4.7 ÷ 14.7 ≈ 1.05 V ซึ่งเกิน 0.7 V ทรานซิสเตอร์ยังนำ ปั๊มจะเปิดไม่ได้เลย
+
+เลือกขาที่ไม่ใช่ strapping pin ของ ESP32 เช่น GPIO 12 ถ้าถูกดึงขึ้นตอนบูต ชิปจะตั้งแรงดันแฟลชเป็น 1.8 V และบูตไม่ขึ้น ขาที่ปลอดภัยเช่น GPIO 25, 26, 27, 32, 33 ในโค้ดให้สั่ง HIGH เป็นอย่างแรกใน setup() เพราะตอนตั้งขาเป็น OUTPUT ขาอาจเป็น LOW ชั่วขณะระดับไมโครวินาที ซึ่งสั้นเกินกว่าปั๊มจะหมุน
+
+ถ้าไม่อยากให้กลับลอจิก ให้เพิ่มทรานซิสเตอร์อีกชั้น หรือใช้ไอซีขับเกต หรือง่ายที่สุดคือเลือก MOSFET ที่มี RDS(on) ที่ VGS ไม่เกิน 3.3 V แบบ AO3402 ตั้งแต่แรก ตัวต้านทานดึงขึ้น 10 kΩ ทำให้เกตเปิดช้าลงเล็กน้อย ระดับไมโครวินาที ไม่มีผลกับปั๊มที่เปิดปิดไม่บ่อย</aside>
+</section>
+<section id="wrap" class="step withfoot" data-transition="fade">
+<div class="foot"><p>Pump 15 V · 0.4 A · ESP32 pin 3.3 V, 20 mA</p><p>Values from manufacturer datasheets</p></div>
+<p class="eyebrow">Summary</p>
+<h2>Two ways past a failed check</h2>
+<div class="ways">
+<div class="way w1" style="--i:0">
+<h3>Change the part</h3>
+<p class="wl">Checks 1 and 2 are ratings of the part. No circuit raises them.</p>
+<p class="calc">ZXTN25012EFH → SS8050</p>
+<p class="calc">2N7002 → AO3402</p>
+<p class="wl">Check 3: keep the part and add a heatsink, or pick a bigger package.</p>
+</div>
+<div class="way w2" style="--i:1">
+<h3>Change the circuit</h3>
+<p class="wl">Check 4 asks what the pin can give. A small transistor in front gives more.</p>
+<p class="calc">MJE13003 + SS8050: current</p>
+<p class="calc">IRFZ44N + SS8050: voltage</p>
+<p class="wl">Then check all four again: the parts you add change the numbers.</p>
+</div>
+</div>
+<p class="closing">A driver works when it passes all four checks, after every change.</p>
+<aside>สรุป: ตัวขับใช้ได้ก็ต่อเมื่อผ่านครบ 4 ข้อ ข้อ 1 และ 2 เป็นพิกัดของชิ้นส่วน แก้ได้ทางเดียวคือเปลี่ยนเบอร์ ข้อ 3 แก้ได้ทั้งเปลี่ยนเบอร์ เปลี่ยนตัวถัง หรือเพิ่มการระบายความร้อน ข้อ 4 ขึ้นกับว่าขา GPIO จ่ายได้เท่าไร ถ้าเบอร์ที่อยากใช้ต้องการมากกว่านั้น ก็เพิ่มทรานซิสเตอร์ตัวเล็กมาช่วยขับ ได้ทั้งกระแส (Darlington) และแรงดัน (pull-up ไปที่ 15 V) แต่ทุกครั้งที่แก้วงจรต้องตรวจครบ 4 ข้อใหม่ เพราะสิ่งที่เพิ่มเข้ามาเปลี่ยนตัวเลขข้ออื่นได้ เช่น วงจรยกแรงดันกลับลอจิกของขา ในงานจริง ถ้ามีเบอร์ที่ผ่านทั้ง 4 ข้อโดยตรงอย่าง SS8050 และ AO3402 การเลือกเบอร์นั้นง่ายกว่าและใช้ชิ้นส่วนน้อยกว่า</aside>
+</section>
+</div></div>
+<div id="notes"></div>
+<div id="counter"></div>
+<script>
+const NATIVE_W = 1920, NATIVE_H = 1080, MARGIN = 0;
+const deck = document.querySelector('.deck');
+const slides = [...deck.querySelectorAll(':scope > section')];
+const notes = document.getElementById('notes');
+const counter = document.getElementById('counter');
+let cur = 0;
+function fit() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const s = (vw >= NATIVE_W && vh >= NATIVE_H) ? 1 : Math.min((vw - MARGIN) / NATIVE_W, (vh - MARGIN) / NATIVE_H);
+  deck.style.transform = `scale(${s})`;
+}
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('active', k === cur));
+  const a = slides[cur].querySelector('aside');
+  notes.textContent = a ? a.textContent.trim() : '';
+  counter.textContent = `${cur + 1} / ${slides.length}`;
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+const NEXT = ['ArrowRight', 'ArrowDown', 'PageDown', ' '];
+const PREV = ['ArrowLeft', 'ArrowUp', 'PageUp'];
+document.addEventListener('keydown', e => {
+  if (NEXT.includes(e.key)) { show(cur + 1); e.preventDefault(); }
+  else if (PREV.includes(e.key)) { show(cur - 1); e.preventDefault(); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(slides.length - 1);
+  else if (e.key === 'n' || e.key === 'N') notes.classList.toggle('on');
+});
+document.addEventListener('click', e => { if (!notes.contains(e.target)) show(cur + (e.clientX < innerWidth / 3 ? -1 : 1)); });
+window.addEventListener('resize', fit);
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>
