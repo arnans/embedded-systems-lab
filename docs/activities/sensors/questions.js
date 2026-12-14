@@ -99,15 +99,16 @@ var Q2_PLOT = '<figure class="fig">' + plot({
     { x: 40, y: 3276, label: "3276", dx: -2, dy: 22, anchor: "middle" }, { x: 50, y: 3412, label: "3412", dx: 2, dy: -10, anchor: "middle" }]
 }) + '<figcaption>ADC against LDR resistance. Bands A and B are each 10 kΩ wide.</figcaption></figure>';
 
-/* Q3: where the readings land for four choices of Rref (LDR 2 kΩ bright, 50 kΩ dark) */
-var Q3_R = [1, 10, 47, 220];
+/* Q3: where the readings land for three choices of Rref (LDR 2 kΩ bright, 50 kΩ dark) */
+var Q3_R = [1, 10, 220];
+var Q3_CMP = ["bigger in both", "smaller in both", "smaller when bright, bigger when dark"];
 function q3rd(r, x) { return 4095 * x / (x + r); }
 function q3sw(r) { return q3rd(r, 50) - q3rd(r, 2); }
 function swings(full) {
   var W = 340, L = 64, R = 16, T = 8, RH = 56, H = T + Q3_R.length * RH + 34;
   function X(v) { return L + v / 4095 * (W - L - R); }
-  var s = '<svg class="plot" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ADC readings from bright to dark for four reference resistors. 1 kilohm: 2730 to 4015, swing 1285, squeezed near the top. ' +
-    (full ? '10 kilohms: 683 to 3413, swing 2730. ' : '10 kilohms: left for you to work out. ') + '47 kilohms: 167 to 2111, swing 1944. 220 kilohms: 37 to 758, swing 721, squeezed near the bottom.">';
+  var s = '<svg class="plot" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ADC readings from bright to dark for three reference resistors. 1 kilohm: 2730 to 4015, swing 1285, squeezed near the top. ' +
+    (full ? '10 kilohms: 683 to 3413, swing 2730. ' : '10 kilohms: left for you to work out. ') + '220 kilohms: 37 to 758, swing 721, squeezed near the bottom.">';
   [0, 1000, 2000, 3000, 4000].forEach(function (v) {
     s += '<path class="grid" d="M' + X(v) + ' ' + T + 'V' + (H - 34) + '"/><text class="tick" x="' + X(v) + '" y="' + (H - 18) + '" text-anchor="middle">' + v + '</text>';
   });
@@ -130,16 +131,16 @@ function swings(full) {
 }
 /* swing against Rref on a log axis: one peak, at √(2 × 50) = 10 kΩ */
 var Q3_CURVE = [];
-for (var lx = -0.3; lx <= 2.6001; lx += 0.05) Q3_CURVE.push([lx, q3sw(Math.pow(10, lx))]);
+for (var lx = -1.5; lx <= 3.5001; lx += 0.05) Q3_CURVE.push([lx, q3sw(Math.pow(10, lx))]);
 var Q3_PEAK = '<figure class="fig">' + plot({
-  aria: "Swing against reference resistor on a log scale. The swing rises to a single peak of 2730 at 10 kilohms and falls on both sides: 1285 at 1 kilohm, 1944 at 47 kilohms, 721 at 220 kilohms.",
-  x: [-0.3, 2.6], y: [0, 3000], xl: "R<tspan dy=\"3\" font-size=\"9\">ref</tspan><tspan dy=\"-3\"> (log scale)</tspan>",
-  xt: [[0, "1 kΩ"], [1, "10 kΩ"], [2, "100 kΩ"]],
+  aria: "Swing against reference resistor on a log scale. The swing is near zero at both ends and rises to a single peak of 2730 at 10 kilohms: 1285 at 1 kilohm, 721 at 220 kilohms.",
+  x: [-1.5, 3.5], y: [0, 3000], xl: "R<tspan dy=\"3\" font-size=\"9\">ref</tspan><tspan dy=\"-3\"> (log scale)</tspan>",
+  xt: [[-1, "100 Ω"], [0, "1 kΩ"], [1, "10 kΩ"], [2, "100 kΩ"], [3, "1 MΩ"]],
   yt: [[0, "0"], [1000, "1000"], [2000, "2000"], [3000, "3000"]],
   lines: [{ pts: Q3_CURVE, cls: "s1" }],
   dots: [{ x: 0, y: q3sw(1), label: "1285", dx: 8, dy: 14 }, { x: 1, y: q3sw(10), label: "2730 best", dx: 0, dy: -10, anchor: "middle" },
-    { x: Math.log10(47), y: q3sw(47), label: "1944", dx: 8, dy: 4 }, { x: Math.log10(220), y: q3sw(220), label: "721", dx: 8, dy: 4 }]
-}) + '<figcaption>Swing for every R<sub>ref</sub>. Dots: the four rows above.</figcaption></figure>';
+    { x: Math.log10(220), y: q3sw(220), label: "721", dx: 8, dy: 4 }]
+}) + '<figcaption>Swing for every R<sub>ref</sub>. Dots: the three rows above.</figcaption></figure>';
 
 /* Q5: raw ADC under steady light, noise ±40 around 2200 */
 var NOISE = [], rn = rng(7);
@@ -211,7 +212,7 @@ var QUESTIONS = [
 
   { id: "q3", title: "Choosing R<sub>ref</sub>",
     given: [{ l: "LDR, bright", v: "2 kΩ" }, { l: "LDR, dark", v: "50 kΩ" }, LAMP[2]],
-    steps: ["The chart shows where the reading lands, from bright to dark, for four values of " + RREF + ". Three are done for you.",
+    steps: ["The chart shows where the reading lands, from bright to dark, for three values of " + RREF + ". Two are done for you.",
       "Work out the 10 kΩ row: the reading when bright, when dark, and the swing between them.",
       "The bigger the swing, the easier it is to tell bright from dark. Choose " + RREF + "."],
     body: swings(false),
@@ -222,15 +223,19 @@ var QUESTIONS = [
         { k: "lo", label: "ADC, bright", unit: "", ans: 682.5, tol: 0.01, traps: [[3412.5, "Bright means low resistance: use 2 kΩ.", 0.01]], hint: "4095 × 2 ÷ (2 + 10)." },
         { k: "hi", label: "ADC, dark", unit: "", ans: 3412.5, tol: 0.005, traps: [[682.5, "Dark means high resistance: use 50 kΩ.", 0.01]], hint: "4095 × 50 ÷ (50 + 10)." },
         { k: "sw", label: "Swing", unit: "", ans: 2730, tol: 0.01, hint: "ADC dark − ADC bright." }] },
-      { id: "b", title: "Compare the bars", fields: [
-        { k: "top", label: "With 1 kΩ, the readings are squeezed near", seg: ["0", "4095"], ans: "4095", hint: "Look where the 1 kΩ bar sits on the scale.", wide: 1 },
-        { k: "bot", label: "With 220 kΩ, the readings are squeezed near", seg: ["0", "4095"], ans: "0", hint: "Look where the 220 kΩ bar sits on the scale.", wide: 1 },
-        { k: "best", label: "Best " + RREF, opts: [1, 10, 47, 220], unit: "kΩ", ans: 10, hint: "Which row has the longest bar?", wide: 1 }] }
+      { id: "b", title: "Why the bars differ: compare the LDR with " + RREF,
+        body: '<p class="muted">The LDR is 2 kΩ when bright and 50 kΩ when dark. Compared with each ' + RREF + ', is it bigger, smaller, or one of each?</p>', fields: [
+        { k: "c1", label: RREF + " = 1 kΩ: the LDR is", opts: Q3_CMP, unit: "", ans: Q3_CMP[0], hint: "Compare 2 kΩ and 50 kΩ with 1 kΩ.", wide: 1 },
+        { k: "c10", label: RREF + " = 10 kΩ: the LDR is", opts: Q3_CMP, unit: "", ans: Q3_CMP[2], hint: "Compare 2 kΩ and 50 kΩ with 10 kΩ.", wide: 1 },
+        { k: "c220", label: RREF + " = 220 kΩ: the LDR is", opts: Q3_CMP, unit: "", ans: Q3_CMP[1], hint: "Compare 2 kΩ and 50 kΩ with 220 kΩ.", wide: 1 },
+        { k: "best", label: "Best " + RREF, opts: [1, 10, 220], unit: "kΩ", ans: 10, hint: "Which one sits between the bright and dark resistance?", wide: 1 }] }
     ],
-    why: swings(true) + "<p>With 10 kΩ the reading runs from <b>683</b> to <b>3413</b>, a swing of <b>2730</b>, the longest bar. Moving R<sub>ref</sub> away from 10 kΩ in either direction shortens the bar:</p>" +
-      "<ul><li><b>Too small</b> (1 kΩ): R<sub>ref</sub> is tiny next to the LDR, so the ADC pin sits close to 3.3 V and the readings crowd near <b>4095</b>.</li>" +
-      "<li><b>Too large</b> (47 kΩ, then 220 kΩ): the readings slide down and crowd near <b>0</b>. 47 kΩ still swings 1944; 220 kΩ only 721.</li></ul>" +
-      Q3_PEAK + "<p>The swing has one peak. Rule of thumb:</p>" + EQS(R_REF + APX + mSq(mS("R", "bright") + X_ + mS("R", "dark")) + EQ + mSq(mN("2") + X_ + mN("50")) + EQ + mB("10") + mU("kΩ")) + "<p>Try other values in the Falstad activity.</p>" },
+    why: swings(true) + "<p>With 10 kΩ the reading runs from <b>683</b> to <b>3413</b>, a swing of <b>2730</b>, the longest bar. The divider can only tell bright from dark by how the LDR compares with " + RREF + ":</p>" +
+      "<ul><li><b>1 kΩ:</b> the LDR is bigger in both, so both readings are pushed up near <b>4095</b> and look alike.</li>" +
+      "<li><b>220 kΩ:</b> the LDR is smaller in both, so both readings are pushed down near <b>0</b>.</li>" +
+      "<li><b>10 kΩ:</b> smaller when bright, bigger when dark, so one reading goes low and the other goes high.</li></ul>" +
+      "<p>So the swing is near zero at both extremes and must peak in between, like a camera's exposure: too short and the photo is all black, too long and it is all white.</p>" +
+      Q3_PEAK + "<p>Choose " + RREF + " between the bright and dark resistance. Rule of thumb:</p>" + EQS(R_REF + APX + mSq(mS("R", "bright") + X_ + mS("R", "dark")) + EQ + mSq(mN("2") + X_ + mN("50")) + EQ + mB("10") + mU("kΩ")) + "<p>Try other values in the Falstad activity.</p>" },
 
   { id: "q4", title: "Which circuit?",
     steps: ["Both circuits use the same parts. Choose the circuit whose ADC reading <b>rises</b> when the quantity we care about rises."],
