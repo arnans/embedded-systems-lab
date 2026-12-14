@@ -1,0 +1,39 @@
+/* additions to ../power/ws.css and ../drivers/drivers.css */
+:root { --s1: #257de0; --s2: #f47230; }
+@media (prefers-color-scheme: dark) { :root { --s1: #338ced; --s2: #e76624; } }
+
+/* circuits */
+.ckts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin: 0 0 14px; }
+.ckts.one { margin-top: 10px; }
+.ckt { margin: 0; width: 200px; color: var(--fg); }
+.ckt figcaption { text-align: center; font-weight: 700; }
+.ckt svg { display: block; width: 100%; height: auto; }
+.ckt text { fill: currentColor; stroke: none; font: 15px system-ui, sans-serif; }
+.ckt text.pin { font-weight: 700; }
+
+/* graphs */
+.fig { margin: 0 0 14px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.fig figcaption { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+.plot { display: block; width: 100%; height: auto; }
+.plot .grid { stroke: var(--line); stroke-width: 1; }
+.plot .grid.minor { stroke-dasharray: 2 3; }
+.plot .axis { stroke: var(--muted); stroke-width: 1; }
+.plot .tick { fill: var(--muted); font: 11px system-ui, sans-serif; }
+.plot .band { fill: var(--accent-soft); }
+.plot .bl { fill: var(--accent); font: 700 13px system-ui, sans-serif; }
+.plot .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.plot .ln.thin { stroke-width: 1.5; }
+.plot .ln.s1 { stroke: var(--s1); }
+.plot .ln.s2 { stroke: var(--s2); }
+.plot .ln.raw { stroke: var(--muted); stroke-width: 1; opacity: .7; }
+.plot .dot { fill: var(--s1); stroke: var(--card); stroke-width: 2; }
+.plot .val { fill: var(--fg); font: 700 12px system-ui, sans-serif; }
+.plot .tag { fill: var(--fg); font: 700 14px system-ui, sans-serif; }
+.sw { display: inline-block; width: 16px; height: 3px; margin: 0 4px 3px 0; vertical-align: middle; border-radius: 2px; }
+.sw.raw { background: var(--muted); }
+.sw.s1 { background: var(--s1); }
+.sw.s2 { background: var(--s2); }
+
+/* code */
+.code { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+  font: 14px/1.45 ui-monospace, Consolas, monospace; overflow-x: auto; }
