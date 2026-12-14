@@ -6,7 +6,7 @@
 <title>Sensor Inputs Quiz</title>
 <link rel="stylesheet" href="../power/ws.css">
 <link rel="stylesheet" href="../drivers/drivers.css?v=4">
-<link rel="stylesheet" href="sensors.css?v=6">
+<link rel="stylesheet" href="sensors.css?v=9">
 </head>
 <body>
 <header class="bar">
@@ -45,8 +45,8 @@
 
 </main>
 
-<script src="config.js?v=1"></script>
-<script src="questions.js?v=9"></script>
+<script src="config.js?v=2"></script>
+<script src="questions.js?v=11"></script>
 <script>
 /* ---------- render ---------- */
 function el(tag, attrs, html) {
@@ -91,7 +91,8 @@ function givenHtml(tiles, formula, small) {
   }).join("") + '</div>' + (formula ? '<div class="formula">' + formula + '</div>' : '') + '</div>';
 }
 var VDIV = '<div class="eq"><math display="block" aria-label="V ADC equals 3.3 volts times R sensor over R sensor plus R ref">' +
-  mS("V", "ADC") + EQ + mN("3.3") + mU("V") + X_ + mF(mS("R", "sensor"), mS("R", "sensor") + mO("+") + R_REF) + '</math></div>';
+  V_ADC + EQ + mN("3.3") + mU("V") + X_ + mF(mS("R", "sensor"), mS("R", "sensor") + mO("+") + R_REF) + '</math>' +
+  WHERE([[V_ADC, "voltage at the ADC pin"], [mS("R", "sensor"), "sensor resistance (bottom)"], [R_REF, "reference resistor (top)"]]) + '</div>';
 document.getElementById("main-load").innerHTML = givenHtml(LAMP) + '<div class="ckts one">' + CKT_A + VDIV + '</div>';
 function plain(h) { return h.replace(/<[^>]+>/g, ""); }
 document.getElementById("nav").appendChild(el("a", { href: "#start", "data-page": "start", title: "Instructions", "aria-label": "Instructions" }, "i"));

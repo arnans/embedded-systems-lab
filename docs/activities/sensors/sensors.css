@@ -15,7 +15,7 @@
 math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-weight: 400; }
 math mn.b { font-weight: 700; }
 .eq math { font-size: 1.45rem; }
-.eqs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 40px; }
+.eqs { display: flex; flex-wrap: wrap; align-items: center; justify-content: safe center; gap: 6px 40px; }
 .eqs math { margin: 0; }
 .given .formula math { font-size: 1.3rem; }
 .why .eqs { margin: 4px 0 12px; }
@@ -38,9 +38,6 @@ math mn.b { font-weight: 700; }
 .plot .ln.raw { stroke: var(--muted); stroke-width: 1; opacity: .7; }
 .plot .dot { fill: var(--s1); stroke: var(--card); stroke-width: 2; }
 .plot .val { fill: var(--fg); font: 700 12px system-ui, sans-serif; }
-.plot .bar { fill: var(--s1); }
-.plot .todo { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
-.plot .rl { fill: var(--fg); font: 700 12px system-ui, sans-serif; }
 .plot .tag { fill: var(--fg); font: 700 14px system-ui, sans-serif; }
 .sw { display: inline-block; width: 16px; height: 3px; margin: 0 4px 3px 0; vertical-align: middle; border-radius: 2px; }
 .sw.raw { background: var(--muted); }
@@ -58,3 +55,21 @@ math mn.b { font-weight: 700; }
 .fxs { display: block; min-height: 0; font: 13px ui-monospace, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
 .fxs:empty { display: none; }
 .fxs.err { font-family: inherit; color: var(--bad); }
+
+/* "where" list under a formula */
+.where { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 2px 10px; width: fit-content; max-width: 100%;
+  margin: 10px auto 0; font-size: .9rem; font-weight: 400; text-align: left; }
+.where .wh { grid-column: 1 / -1; color: var(--muted); font-style: italic; }
+.where dt { justify-self: end; }
+.where dt math { font-size: 1.1rem; }
+.where dd { margin: 0; color: var(--fg); }
+.wnote { margin: 6px auto 0; max-width: 34em; font-size: .85rem; font-weight: 400; color: var(--muted); text-align: center; }
+.wnote code, .where code { font-size: .85em; }
+
+/* phones: keep wide formulas inside the panel */
+.given .formula { overflow-x: auto; }
+@media (max-width: 480px) {
+  .given .formula { padding: 8px 6px; }
+  .given .formula math { font-size: .9rem; }
+  .why .eqs math { font-size: 1rem; }
+}
