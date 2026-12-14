@@ -281,11 +281,15 @@ var QUESTIONS = [
         { k: "w9", label: "Output with Weight = 9", unit: "", ans: 1100, tol: 0.002, traps: [[1900, "The Weight multiplies the old Output, not the new reading.", 0.005]], hint: "(2000 + 9 × 1000) ÷ 10." }] },
       { id: "b", title: "Which trace is which?", body: Q7_PLOT, fields: [
         { k: "t", label: "Trace that uses Weight = 9", seg: ["A", "B"], ans: "B", hint: "A larger Weight trusts the old Output more. Is that trace smoother or faster?", wide: 1 }] },
-      { id: "c", title: "Choose a Weight for the lamp", given: [{ l: "Rule of thumb", v: "Weight + 1", sub: "samples to cover about 2/3 of a jump" }, { l: "Lamp must react within", v: "0.1 s" }], fields: [
-        { k: "w", label: "Largest Weight that reacts in time", opts: [1, 4, 9, 49], unit: "", ans: 4, hint: "0.1 s ÷ 20 ms = how many samples?", wide: 1 }] }
+      { id: "c", title: "Choose a Weight for the lamp", given: [{ l: "Lamp must react within", v: "0.1 s", sub: "after a hand covers the LDR" }, { l: "One sample every", v: "20 ms" }],
+        body: '<p><b>Rule of thumb:</b> after a jump, the filter needs about <b>Weight + 1 samples</b> to get 2/3 of the way to the new reading. ' +
+          'Example: Weight 9 needs about 10 samples, and 10 × 20 ms = 0.2 s: too slow for our lamp.</p>' +
+          '<p>Find the largest Weight that still gets there within 0.1 s.</p>', fields: [
+        { k: "n", label: "How many samples fit in 0.1 s?", unit: "samples", ans: 5, tol: 0.001, traps: [[0.005, "Convert to the same unit first: 0.1 s = 100 ms.", 0.01], [50, "0.1 s is 100 ms, not 1000 ms.", 0.001]], hint: "100 ms ÷ 20 ms." },
+        { k: "w", label: "Largest Weight where Weight + 1 fits in that many samples", opts: [1, 4, 9, 49], unit: "", ans: 4, hint: "Weight + 1 must be at most your number of samples.", wide: 1 }] }
     ],
     why: "" + EQS(mT("Weight 1:") + mF(mN("2000") + mO("+") + mN("1") + X_ + mN("1000"), mN("1") + mO("+") + mN("1")) + EQ + mB("1500"),
-      mT("Weight 9:") + mF(mN("2000") + mO("+") + mN("9") + X_ + mN("1000"), mN("9") + mO("+") + mN("1")) + EQ + mB("1100")) + "<p>A larger Weight moves less with each new reading.</p><p>So trace <b>B</b> is Weight 9: smooth but slow. Trace A is fast but still noisy. 0.1 s is 5 samples, so <b>Weight 4</b> is the largest that keeps up. A room-light logger that sends once a minute could use 49.</p><p>Smoother always means slower. The RC filter in the Falstad activity makes the same trade with R × C.</p>" },
+      mT("Weight 9:") + mF(mN("2000") + mO("+") + mN("9") + X_ + mN("1000"), mN("9") + mO("+") + mN("1")) + EQ + mB("1100")) + "<p>A larger Weight moves less with each new reading.</p><p>So trace <b>B</b> is Weight 9: smooth but slow. Trace A is fast but still noisy. 0.1 s ÷ 20 ms = <b>5 samples</b>, and Weight + 1 ≤ 5 gives <b>Weight 4</b> as the largest that keeps up. Weight 9 needs about 10 samples (0.2 s), twice too slow. A room-light logger that sends once a minute could use 49.</p><p>Smoother always means slower. The RC filter in the Falstad activity makes the same trade with R × C.</p>" },
 
   { id: "q8", title: "From sensor to MQTT",
     given: [{ l: "Lamp reads", v: "every 20 ms" }, { l: "Dashboard", v: "phone", sub: "may connect at any time" }],
