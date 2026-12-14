@@ -39,3 +39,11 @@
 /* code */
 .code { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
   font: 14px/1.45 ui-monospace, Consolas, monospace; overflow-x: auto; }
+
+/* formula entry */
+.f .unit .fx { flex: none; align-self: stretch; min-width: 42px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+  color: var(--muted); font: italic 700 14px Georgia, "Times New Roman", serif; cursor: pointer; }
+.f .unit .fx:hover, .f .unit .fx:focus-visible { color: var(--accent); border-color: var(--accent); }
+.fxs { display: block; min-height: 0; font: 13px ui-monospace, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere; }
+.fxs:empty { display: none; }
+.fxs.err { font-family: inherit; color: var(--bad); }

@@ -6,7 +6,7 @@
 <title>Sensor Inputs Quiz</title>
 <link rel="stylesheet" href="../power/ws.css">
 <link rel="stylesheet" href="../drivers/drivers.css?v=4">
-<link rel="stylesheet" href="sensors.css?v=2">
+<link rel="stylesheet" href="sensors.css?v=3">
 </head>
 <body>
 <header class="bar">
@@ -31,6 +31,7 @@
 <ul class="tight">
   <li>No datasheets today. Every value you need is in the green Given panel or on a graph.</li>
   <li>Round ADC readings to whole numbers, or keep the decimals: both are accepted.</li>
+  <li>No calculator needed: type a formula starting with <b>=</b>, such as <code>=3.3*15/(15+10)</code>, then press Enter. On a phone, tap <b>fx</b> beside the box first to get a keyboard with = and the operators.</li>
 </ul>
 <div class="pager"><span></span><a class="btn" href="#q1">Start question 1 →</a></div>
 <footer>
@@ -67,7 +68,9 @@ function fieldHtml(key, f) {
       return '<option value="' + o + '">' + o + (f.unit ? " " + f.unit : "") + '</option>';
     }).join("") + '</select>';
   } else {
-    input = '<span class="unit"><input type="text" inputmode="decimal" autocomplete="off" data-k="' + key + '"> ' + f.unit + '</span>';
+    input = '<span class="unit"><input type="text" inputmode="decimal" autocomplete="off" data-k="' + key + '">' +
+      '<button type="button" class="fx" data-fx="' + key + '" title="Type a formula" aria-label="Type a formula">fx</button> ' + f.unit + '</span>' +
+      '<span class="fxs" data-fxs="' + key + '"></span>';
   }
   var tag = f.seg ? "div" : "label";            // radios carry their own labels
   return '<' + tag + ' class="u f' + (f.wide ? ' wide' : '') + '" data-u="' + key + '"><span>' + f.label + '</span>' + input +
@@ -139,6 +142,7 @@ store.m = store.m || {};                        // checked marks: key -> 1 right
 store.n = store.n || {};                        // checks that found a wrong answer, per question
 store.lastWrong = store.lastWrong || {};        // last checked wrong answer set, per question
 store.s = store.s || {};                        // answers shown, per question
+store.fx = store.fx || {};                      // formula that produced each answer, shown under its box
 if (!store.dev) store.dev = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, "x");
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
@@ -147,6 +151,7 @@ document.querySelectorAll("[data-k]").forEach(function (f) {
   if (f.type === "radio") f.checked = v === f.value;
   else if (v !== undefined) f.value = v;
 });
+Object.keys(store.fx).forEach(showFx);
 if (store.group) groupSel.value = store.group;
 
 /* ---------- checking ---------- */
@@ -236,11 +241,67 @@ document.addEventListener("click", function (e) {
   if (c) check(c);
   if (s) { store.s[s] = 1; persist(); paint(s); }
 });
+/* ---------- formulas: "=3.3*15/(15+10)" becomes 1.98 on Enter or when the box loses focus ---------- */
+function calc(src) {                            // + - * / ^, brackets, sqrt(); x × ÷ also accepted. Never eval.
+  var t = String(src).replace(/^=/, "").replace(/\s/g, "").replace(/,/g, ".").replace(/[x×·]/gi, "*").replace(/÷/g, "/").replace(/√/g, "sqrt"), i = 0;
+  function peek(c) { return t.substr(i, c.length).toLowerCase() === c; }
+  function eat(c) { if (peek(c)) { i += c.length; return true; } return false; }
+  function expr() { var v = term(); for (;;) { if (eat("+")) v += term(); else if (eat("-")) v -= term(); else return v; } }
+  function term() { var v = power(); for (;;) { if (eat("*")) v *= power(); else if (eat("/")) v /= power(); else return v; } }
+  function power() { var v = unary(); return eat("^") ? Math.pow(v, power()) : v; }
+  function unary() { if (eat("-")) return -unary(); if (eat("+")) return unary(); return atom(); }
+  function atom() {
+    if (eat("sqrt")) { if (!eat("(")) throw 0; var r = Math.sqrt(expr()); if (!eat(")")) throw 0; return r; }
+    if (eat("(")) { var v = expr(); if (!eat(")")) throw 0; return v; }
+    var m = t.slice(i).match(/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i);
+    if (!m) throw 0;
+    i += m[0].length; return parseFloat(m[0]);
+  }
+  try { var v = expr(); return i === t.length && isFinite(v) ? v : NaN; } catch (e) { return NaN; }
+}
+var fxBusy = false;
+function showFx(k) {
+  var el = document.querySelector('[data-fxs="' + k + '"]');
+  if (!el) return;
+  var f = store.fx[k];
+  el.textContent = !f ? "" : f.err ? "✗ Can't read this formula. Use numbers, + − * / ^ ( ) and sqrt()." : f.src;
+  el.classList.toggle("err", !!(f && f.err));
+}
+function evalBox(box) {
+  var k = box.getAttribute("data-k"), src = box.value.trim();
+  box.inputMode = "decimal";
+  if (src.charAt(0) !== "=") return;
+  if (src === "=") { box.value = ""; fxBusy = true; box.dispatchEvent(new Event("input", { bubbles: true })); fxBusy = false; return; }
+  var v = calc(src);
+  if (isNaN(v)) { store.fx[k] = { src: src, err: 1 }; persist(); showFx(k); return; }
+  store.fx[k] = { src: src };
+  box.value = String(parseFloat(v.toPrecision(6)));
+  fxBusy = true; box.dispatchEvent(new Event("input", { bubbles: true })); fxBusy = false;
+  showFx(k);
+}
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-fx]");
+  if (!b) return;
+  e.preventDefault();                           // the button sits inside the field's label
+  var k = b.getAttribute("data-fx"), box = document.querySelector('input[data-k="' + k + '"]');
+  box.inputMode = "text";                       // full keyboard with = and operators on phones
+  if (store.fx[k] && !store.fx[k].err && box.value === store.f[k]) box.value = store.fx[k].src;   // edit the formula again
+  else if (box.value.charAt(0) !== "=") box.value = "=" + box.value;
+  box.blur(); box.focus();                      // phones pick up the new keyboard on focus
+  box.setSelectionRange(box.value.length, box.value.length);
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && e.target.matches && e.target.matches('input[type=text][data-k]')) { e.preventDefault(); evalBox(e.target); }
+});
+document.addEventListener("focusout", function (e) {
+  if (e.target.matches && e.target.matches('input[type=text][data-k]')) evalBox(e.target);
+});
 function onField(e) {
   var f = e.target, k = f.getAttribute && f.getAttribute("data-k");
   if (!k || (f.type === "radio" && !f.checked)) return;
   if (store.f[k] === f.value) return;           // "change" after "input": nothing new
   store.f[k] = f.value;
+  if (!fxBusy && store.fx[k]) { delete store.fx[k]; showFx(k); }   // typed over a formula result
   delete store.m[k];                            // an edited answer needs checking again
   persist();
   paint(k.split(".")[0]);
@@ -251,7 +312,7 @@ document.addEventListener("change", onField);
 
 document.getElementById("clear").addEventListener("click", function () {
   if (!confirm("Clear every answer on this phone?")) return;
-  store.f = {}; store.m = {}; store.n = {}; store.lastWrong = {}; store.s = {};
+  store.f = {}; store.m = {}; store.n = {}; store.lastWrong = {}; store.s = {}; store.fx = {};
   persist();
   location.reload();
 });
