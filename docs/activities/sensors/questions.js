@@ -84,32 +84,47 @@ var Q2_PLOT = '<figure class="fig">' + plot({
     { x: 40, y: 3276, label: "3276", dx: -2, dy: 22, anchor: "middle" }, { x: 50, y: 3412, label: "3412", dx: 2, dy: -10, anchor: "middle" }]
 }) + '<figcaption>ADC against LDR resistance. Bands A and B are each 10 kΩ wide.</figcaption></figure>';
 
-/* Q3: where the readings land for three choices of Rref (LDR 2 kΩ bright, 50 kΩ dark) */
+/* Q3: where the readings land for four choices of Rref (LDR 2 kΩ bright, 50 kΩ dark) */
+var Q3_R = [1, 10, 47, 220];
+function q3rd(r, x) { return 4095 * x / (x + r); }
+function q3sw(r) { return q3rd(r, 50) - q3rd(r, 2); }
 function swings(full) {
-  var W = 340, L = 64, R = 16, T = 8, RH = 58, rows = [1, 10, 100], H = T + rows.length * RH + 34;
+  var W = 340, L = 64, R = 16, T = 8, RH = 56, H = T + Q3_R.length * RH + 34;
   function X(v) { return L + v / 4095 * (W - L - R); }
-  function rd(r, x) { return 4095 * x / (x + r); }
-  var s = '<svg class="plot" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ADC readings from bright to dark for three reference resistors. 1 kilohm: 2730 to 4015, swing 1285, squeezed near the top. ' +
-    (full ? '10 kilohms: 683 to 3412, swing 2730. ' : '10 kilohms: left for you to work out. ') + '100 kilohms: 80 to 1365, swing 1285, squeezed near the bottom.">';
+  var s = '<svg class="plot" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="ADC readings from bright to dark for four reference resistors. 1 kilohm: 2730 to 4015, swing 1285, squeezed near the top. ' +
+    (full ? '10 kilohms: 683 to 3413, swing 2730. ' : '10 kilohms: left for you to work out. ') + '47 kilohms: 167 to 2111, swing 1944. 220 kilohms: 37 to 758, swing 721, squeezed near the bottom.">';
   [0, 1000, 2000, 3000, 4000].forEach(function (v) {
     s += '<path class="grid" d="M' + X(v) + ' ' + T + 'V' + (H - 34) + '"/><text class="tick" x="' + X(v) + '" y="' + (H - 18) + '" text-anchor="middle">' + v + '</text>';
   });
   s += '<text class="tick" x="' + (L + (W - L - R) / 2) + '" y="' + (H - 3) + '" text-anchor="middle">ADC reading (bright → dark)</text>';
-  rows.forEach(function (r, i) {
-    var y = T + i * RH + 30, lo = rd(r, 2), hi = rd(r, 50), x0 = X(lo), x1 = X(hi), mid = (x0 + x1) / 2;
+  Q3_R.forEach(function (r, i) {
+    var y = T + i * RH + 30, lo = q3rd(r, 2), hi = q3rd(r, 50), x0 = X(lo), x1 = X(hi), mid = (x0 + x1) / 2;
     s += '<text class="rl" x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + r + ' kΩ</text>';
     if (r === 10 && !full) {
       s += '<rect class="todo" x="' + X(0) + '" y="' + (y - 6) + '" width="' + (X(4095) - X(0)) + '" height="12" rx="4"/>' +
         '<text class="val" x="' + (L + (W - L - R) / 2) + '" y="' + (y - 12) + '" text-anchor="middle">? you work this one out</text>';
       return;
     }
+    var sx = mid - 34 < L ? x0 : mid, sa = mid - 34 < L ? "start" : "middle";
     s += '<rect class="bar" x="' + x0 + '" y="' + (y - 6) + '" width="' + (x1 - x0) + '" height="12" rx="4"/>' +
-      '<text class="val" x="' + mid + '" y="' + (y - 12) + '" text-anchor="middle">swing ' + Math.round(hi - lo) + '</text>' +
+      '<text class="val" x="' + sx + '" y="' + (y - 12) + '" text-anchor="' + sa + '">swing ' + Math.round(hi - lo) + '</text>' +
       '<text class="tick" x="' + x0 + '" y="' + (y + 21) + '" text-anchor="' + (lo < 300 ? "start" : "middle") + '">' + Math.round(lo) + '</text>' +
       '<text class="tick" x="' + x1 + '" y="' + (y + 21) + '" text-anchor="' + (hi > 3800 ? "end" : "middle") + '">' + Math.round(hi) + '</text>';
   });
   return '<figure class="fig">' + s + '</svg><figcaption>Each bar runs from the reading when bright (LDR 2 kΩ) to the reading when dark (LDR 50 kΩ). R<sub>ref</sub> on the left.</figcaption></figure>';
 }
+/* swing against Rref on a log axis: one peak, at √(2 × 50) = 10 kΩ */
+var Q3_CURVE = [];
+for (var lx = -0.3; lx <= 2.6001; lx += 0.05) Q3_CURVE.push([lx, q3sw(Math.pow(10, lx))]);
+var Q3_PEAK = '<figure class="fig">' + plot({
+  aria: "Swing against reference resistor on a log scale. The swing rises to a single peak of 2730 at 10 kilohms and falls on both sides: 1285 at 1 kilohm, 1944 at 47 kilohms, 721 at 220 kilohms.",
+  x: [-0.3, 2.6], y: [0, 3000], xl: "R<tspan dy=\"3\" font-size=\"9\">ref</tspan><tspan dy=\"-3\"> (log scale)</tspan>",
+  xt: [[0, "1 kΩ"], [1, "10 kΩ"], [2, "100 kΩ"]],
+  yt: [[0, "0"], [1000, "1000"], [2000, "2000"], [3000, "3000"]],
+  lines: [{ pts: Q3_CURVE, cls: "s1" }],
+  dots: [{ x: 0, y: q3sw(1), label: "1285", dx: 8, dy: 14 }, { x: 1, y: q3sw(10), label: "2730 best", dx: 0, dy: -10, anchor: "middle" },
+    { x: Math.log10(47), y: q3sw(47), label: "1944", dx: 8, dy: 4 }, { x: Math.log10(220), y: q3sw(220), label: "721", dx: 8, dy: 4 }]
+}) + '<figcaption>Swing for every R<sub>ref</sub>. Dots: the four rows above.</figcaption></figure>';
 
 /* Q5: raw ADC under steady light, noise ±40 around 2200 */
 var NOISE = [], rn = rng(7);
@@ -176,7 +191,7 @@ var QUESTIONS = [
 
   { id: "q3", title: "Choosing R<sub>ref</sub>",
     given: [{ l: "LDR, bright", v: "2 kΩ" }, { l: "LDR, dark", v: "50 kΩ" }, LAMP[2]],
-    steps: ["The chart shows where the reading lands, from bright to dark, for three values of " + RREF + ". Two are done for you.",
+    steps: ["The chart shows where the reading lands, from bright to dark, for four values of " + RREF + ". Three are done for you.",
       "Work out the 10 kΩ row: the reading when bright, when dark, and the swing between them.",
       "The bigger the swing, the easier it is to tell bright from dark. Choose " + RREF + "."],
     body: swings(false),
@@ -186,12 +201,15 @@ var QUESTIONS = [
         { k: "lo", label: "ADC, bright", unit: "", ans: 682.5, tol: 0.01, traps: [[3412.5, "Bright means low resistance: use 2 kΩ.", 0.01]], hint: "4095 × 2 ÷ (2 + 10)." },
         { k: "hi", label: "ADC, dark", unit: "", ans: 3412.5, tol: 0.005, traps: [[682.5, "Dark means high resistance: use 50 kΩ.", 0.01]], hint: "4095 × 50 ÷ (50 + 10)." },
         { k: "sw", label: "Swing", unit: "", ans: 2730, tol: 0.01, hint: "ADC dark − ADC bright." }] },
-      { id: "b", title: "Compare the three", fields: [
+      { id: "b", title: "Compare the bars", fields: [
         { k: "top", label: "With 1 kΩ, the readings are squeezed near", seg: ["0", "4095"], ans: "4095", hint: "Look where the 1 kΩ bar sits on the scale.", wide: 1 },
-        { k: "best", label: "Best " + RREF, opts: [1, 10, 100], unit: "kΩ", ans: 10, hint: "Which row has the longest bar?", wide: 1 }] }
+        { k: "bot", label: "With 220 kΩ, the readings are squeezed near", seg: ["0", "4095"], ans: "0", hint: "Look where the 220 kΩ bar sits on the scale.", wide: 1 },
+        { k: "best", label: "Best " + RREF, opts: [1, 10, 47, 220], unit: "kΩ", ans: 10, hint: "Which row has the longest bar?", wide: 1 }] }
     ],
-    why: swings(true) + "<p>With 10 kΩ the reading runs from <b>683</b> to <b>3413</b>, a swing of <b>2730</b>: more than twice the other two. A small R<sub>ref</sub> (1 kΩ) is tiny next to the LDR, so the ADC pin sits close to 3.3 V and the readings crowd near <b>4095</b>. A large R<sub>ref</sub> (100 kΩ) does the opposite and crowds them near 0.</p>" +
-      "<p>Why are 1 kΩ and 100 kΩ both 1285? Each is ten times away from 10 kΩ, one below and one above, so the bar is the same length at opposite ends of the scale. The best value sits in the middle: R<sub>ref</sub> ≈ √(R<sub>bright</sub> × R<sub>dark</sub>) = √(2 × 50) = 10 kΩ. Try 100 Ω and 1000 kΩ in the Falstad activity.</p>" },
+    why: swings(true) + "<p>With 10 kΩ the reading runs from <b>683</b> to <b>3413</b>, a swing of <b>2730</b>, the longest bar. Moving R<sub>ref</sub> away from 10 kΩ in either direction shortens the bar:</p>" +
+      "<ul><li><b>Too small</b> (1 kΩ): R<sub>ref</sub> is tiny next to the LDR, so the ADC pin sits close to 3.3 V and the readings crowd near <b>4095</b>.</li>" +
+      "<li><b>Too large</b> (47 kΩ, then 220 kΩ): the readings slide down and crowd near <b>0</b>. 47 kΩ still swings 1944; 220 kΩ only 721.</li></ul>" +
+      Q3_PEAK + "<p>The swing has one peak. Rule of thumb: R<sub>ref</sub> ≈ √(R<sub>bright</sub> × R<sub>dark</sub>) = √(2 × 50) = 10 kΩ. Try other values in the Falstad activity.</p>" },
 
   { id: "q4", title: "Which circuit?",
     steps: ["Both circuits use the same parts. Choose the circuit whose ADC reading <b>rises</b> when the quantity we care about rises."],
