@@ -117,16 +117,19 @@ function code(off) {
 
 var QUESTIONS = [
   { id: "q1", title: "From resistance to an ADC reading",
-    given: LAMP.slice(0, 3).concat([{ l: "LDR at dusk", v: "15 kΩ" }]),
+    given: LAMP.slice(0, 2).concat([{ l: "LDR at dusk", v: "15 kΩ" }, { l: "ADC range", v: "0–3.3 V", sub: "in both setups" }]),
     steps: ["Our LDR is the bottom resistor (circuit on the first page). Find the voltage at the ADC pin.",
-      "Convert that voltage to the 12-bit ADC reading."],
-    formula: "V = 3.3 × R<sub>LDR</sub> ÷ (R<sub>LDR</sub> + " + RREF + ") &nbsp;·&nbsp; ADC = V ÷ 3.3 × 4095",
+      "Convert that voltage to an ADC reading, once for a 12-bit ADC and once for a 10-bit ADC."],
+    formula: "V = 3.3 × R<sub>LDR</sub> ÷ (R<sub>LDR</sub> + " + RREF + ") &nbsp;·&nbsp; ADC = V ÷ 3.3 × (2<sup>n</sup> − 1)",
     parts: [
-      { id: "a", title: "Dusk, LDR = 15 kΩ", fields: [
+      { id: "a", title: "Setup 1: 12-bit ADC (ESP32)", given: [{ l: "ADC", v: "12-bit", sub: "0–4095" }], fields: [
         { k: "v", label: "Voltage at the ADC pin", unit: "V", ans: 1.98, tol: 0.01, traps: [[1.32, "That uses R_ref on top of the fraction. Our LDR is the bottom resistor, so R_LDR goes on top."]], hint: "3.3 × 15 ÷ (15 + 10)." },
-        { k: "adc", label: "ADC reading", unit: "", ans: 2457, traps: [[614, "1023 is the top of a 10-bit ADC. The ESP32 is 12-bit: 4095.", 0.02], [1638, "Check your voltage first.", 0.01]], hint: "V ÷ 3.3 × 4095." }] }
+        { k: "adc", label: "ADC reading", unit: "", ans: 2457, traps: [[614, "1023 is the top of a 10-bit ADC. This setup is 12-bit: 4095.", 0.02], [1638, "Check your voltage first.", 0.01]], hint: "V ÷ 3.3 × 4095." }] },
+      { id: "b", title: "Setup 2: 10-bit ADC", given: [{ l: "ADC", v: "10-bit", sub: "0–1023" }], fields: [
+        { k: "v", label: "Voltage at the ADC pin", unit: "V", ans: 1.98, tol: 0.01, traps: [[1.32, "That uses R_ref on top of the fraction. Our LDR is the bottom resistor, so R_LDR goes on top."]], hint: "Same circuit, same resistors." },
+        { k: "adc", label: "ADC reading", unit: "", ans: 614, traps: [[2457, "4095 is the top of a 12-bit ADC. This setup is 10-bit: 1023.", 0.01], [409, "Check your voltage first.", 0.01]], hint: "V ÷ 3.3 × 1023." }] }
     ],
-    why: "<p>3.3 × 15 ÷ 25 = <b>1.98 V</b>, and 1.98 ÷ 3.3 × 4095 ≈ <b>2457</b>. The homework quiz uses a 10-bit ADC (0–1023) and a 5 V supply: the method is the same; change the top value to 2<sup>n</sup> − 1 and the supply to match.</p>" },
+    why: "<p>3.3 × 15 ÷ 25 = <b>1.98 V</b> in both setups: the voltage comes from the circuit, not from the ADC. The reading is that voltage as a fraction of the ADC's top value: 1.98 ÷ 3.3 × 4095 ≈ <b>2457</b> on 12 bits and 1.98 ÷ 3.3 × 1023 ≈ <b>614</b> on 10 bits. Same light, different numbers, so a threshold written for one ADC is wrong on the other. The homework quiz uses a 10-bit ADC with a 5 V supply: the same method, with 1023 and 5 V.</p>" },
 
   { id: "q2", title: "Is the reading a straight line?",
     given: [LAMP[1]],
