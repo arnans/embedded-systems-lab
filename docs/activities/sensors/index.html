@@ -6,7 +6,7 @@
 <title>Sensor Inputs Quiz</title>
 <link rel="stylesheet" href="../power/ws.css">
 <link rel="stylesheet" href="../drivers/drivers.css?v=4">
-<link rel="stylesheet" href="sensors.css?v=5">
+<link rel="stylesheet" href="sensors.css?v=6">
 </head>
 <body>
 <header class="bar">
@@ -46,7 +46,7 @@
 </main>
 
 <script src="config.js?v=1"></script>
-<script src="questions.js?v=6"></script>
+<script src="questions.js?v=7"></script>
 <script>
 /* ---------- render ---------- */
 function el(tag, attrs, html) {
@@ -90,10 +90,8 @@ function givenHtml(tiles, formula, small) {
       '<span class="tx"><span class="lb">' + t.l + '</span>' + val + '</span></div>';
   }).join("") + '</div>' + (formula ? '<div class="formula">' + formula + '</div>' : '') + '</div>';
 }
-var mR = function (s) { return '<msub><mi>R</mi><mtext>' + s + '</mtext></msub>'; };
 var VDIV = '<div class="eq"><math display="block" aria-label="V ADC equals 3.3 volts times R sensor over R sensor plus R ref">' +
-  '<msub><mi>V</mi><mtext>ADC</mtext></msub><mo>=</mo><mn>3.3</mn><mtext>&#8202;V</mtext><mo>&#215;</mo>' +
-  '<mfrac>' + mR("sensor") + '<mrow>' + mR("sensor") + '<mo>+</mo>' + mR("ref") + '</mrow></mfrac></math></div>';
+  mS("V", "ADC") + EQ + mN("3.3") + mU("V") + X_ + mF(mS("R", "sensor"), mS("R", "sensor") + mO("+") + R_REF) + '</math></div>';
 document.getElementById("main-load").innerHTML = givenHtml(LAMP) + '<div class="ckts one">' + CKT_A + VDIV + '</div>';
 function plain(h) { return h.replace(/<[^>]+>/g, ""); }
 document.getElementById("nav").appendChild(el("a", { href: "#start", "data-page": "start", title: "Instructions", "aria-label": "Instructions" }, "i"));

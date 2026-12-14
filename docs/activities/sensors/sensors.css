@@ -12,7 +12,14 @@
 .ckt text.pin { font-weight: 700; }
 .ckt .note { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--accent-soft); text-align: center; font-size: .92rem; line-height: 1.4; }
 .ckts .eq { align-self: center; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
-.eq math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-size: 1.45rem; }
+math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-weight: 400; }
+math mn.b { font-weight: 700; }
+.eq math { font-size: 1.45rem; }
+.eqs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 40px; }
+.eqs math { margin: 0; }
+.given .formula math { font-size: 1.3rem; }
+.why .eqs { margin: 4px 0 12px; }
+.why .eqs math { font-size: 1.2rem; }
 
 /* graphs */
 .fig { margin: 0 0 14px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }

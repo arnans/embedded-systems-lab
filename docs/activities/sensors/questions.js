@@ -6,6 +6,21 @@
    Instructor notes: courses repo, 261314-embedded-systems/2-69/content/sensor-quiz-key.md */
 var YN = ["Yes", "No"];
 var RREF = "R<sub>ref</sub>";
+/* MathML helpers: formulas in mathematical notation (fractions, subscripts, roots) */
+function mI(x) { return '<mi>' + x + '</mi>'; }
+function mN(x) { return '<mn>' + x + '</mn>'; }
+function mO(x) { return '<mo>' + x + '</mo>'; }
+function mB(x) { return '<mn class="b">' + x + '</mn>'; }                  // bold result
+function mS(b, sub) { return '<msub>' + mI(b) + '<mtext>' + sub + '</mtext></msub>'; }
+function mF(a, b) { return '<mfrac><mrow>' + a + '</mrow><mrow>' + b + '</mrow></mfrac>'; }
+function mP(x) { return '<mo stretchy="false">(</mo>' + x + '<mo stretchy="false">)</mo>'; }
+function mSq(x) { return '<msqrt>' + x + '</msqrt>'; }
+function mU(u) { return '<mspace width="0.2em"></mspace><mtext>' + u + '</mtext>'; }
+function MATH(x, label) { return '<math' + (label ? ' aria-label="' + label + '"' : '') + '>' + x + '</math>'; }
+function mT(x) { return '<mtext>' + x + '</mtext><mspace width="0.5em"></mspace>'; }   // label inside an equation
+function EQS() { return '<div class="eqs">' + Array.prototype.map.call(arguments, function (x) { return '<math display="block">' + x + '</math>'; }).join("") + '</div>'; }
+var X_ = mO("×"), EQ = mO("="), APX = mO("≈");
+var R_LDR = mS("R", "LDR"), R_REF = mS("R", "ref");
 
 /* ---------- the example ---------- */
 var LAMP = [
@@ -164,7 +179,8 @@ var QUESTIONS = [
     given: LAMP.slice(0, 2).concat([{ l: "LDR at dusk", v: "15 kΩ" }, { l: "ADC range", v: "0–3.3 V", sub: "in both setups" }]),
     steps: ["Our LDR is the bottom resistor (circuit on the first page). Find the voltage at the ADC pin.",
       "Convert that voltage to an ADC reading, once for a 12-bit ADC and once for a 10-bit ADC."],
-    formula: "V = 3.3 × R<sub>LDR</sub> ÷ (R<sub>LDR</sub> + " + RREF + ") &nbsp;·&nbsp; ADC = V ÷ 3.3 × (2<sup>n</sup> − 1)",
+    formula: EQS(mI("V") + EQ + mN("3.3") + X_ + mF(R_LDR, R_LDR + mO("+") + R_REF),
+      mI("ADC") + EQ + mF(mI("V"), mN("3.3")) + X_ + mP('<msup>' + mN("2") + mI("n") + '</msup>' + mO("−") + mN("1"))),
     parts: [
       { id: "a", title: "Setup 1: 12-bit ADC (ESP32)", given: [{ l: "ADC", v: "12-bit", sub: "0–4095" }], fields: [
         { k: "v", label: "Voltage at the ADC pin", unit: "V", ans: 1.98, tol: 0.01, traps: [[1.32, "That uses R_ref on top of the fraction. Our LDR is the bottom resistor, so R_LDR goes on top."]], hint: "3.3 × 15 ÷ (15 + 10)." },
@@ -173,7 +189,11 @@ var QUESTIONS = [
         { k: "v", label: "Voltage at the ADC pin", unit: "V", ans: 1.98, tol: 0.01, traps: [[1.32, "That uses R_ref on top of the fraction. Our LDR is the bottom resistor, so R_LDR goes on top."]], hint: "Same circuit, same resistors." },
         { k: "adc", label: "ADC reading", unit: "", ans: 614, traps: [[2457, "4095 is the top of a 12-bit ADC. This setup is 10-bit: 1023.", 0.01], [409, "Check your voltage first.", 0.01]], hint: "V ÷ 3.3 × 1023." }] }
     ],
-    why: "<p>3.3 × 15 ÷ 25 = <b>1.98 V</b> in both setups: the voltage comes from the circuit, not from the ADC. The reading is that voltage as a fraction of the ADC's top value: 1.98 ÷ 3.3 × 4095 ≈ <b>2457</b> on 12 bits and 1.98 ÷ 3.3 × 1023 ≈ <b>614</b> on 10 bits. Same light, different numbers, so a threshold written for one ADC is wrong on the other. The homework quiz uses a 10-bit ADC with a 5 V supply: the same method, with 1023 and 5 V.</p>" },
+    why: "<p>The voltage comes from the circuit, not from the ADC, so it is the same in both setups:</p>" +
+      EQS(mI("V") + EQ + mN("3.3") + X_ + mF(mN("15"), mN("15") + mO("+") + mN("10")) + EQ + mB("1.98") + mU("V")) +
+      "<p>The reading is that voltage as a fraction of the ADC's top value:</p>" +
+      EQS(mT("12-bit:") + mF(mN("1.98"), mN("3.3")) + X_ + mN("4095") + APX + mB("2457"), mT("10-bit:") + mF(mN("1.98"), mN("3.3")) + X_ + mN("1023") + APX + mB("614")) +
+      "<p>Same light, different numbers, so a threshold written for one ADC is wrong on the other. The homework quiz uses a 10-bit ADC with a 5 V supply: the same method, with 1023 and 5 V.</p>" },
 
   { id: "q2", title: "Is the reading a straight line?",
     given: [{ l: "LDR", v: "More light → lower R", sub: "bright = low resistance, dark = high resistance" }, LAMP[1]],
@@ -195,7 +215,8 @@ var QUESTIONS = [
       "Work out the 10 kΩ row: the reading when bright, when dark, and the swing between them.",
       "The bigger the swing, the easier it is to tell bright from dark. Choose " + RREF + "."],
     body: swings(false),
-    formula: "ADC = 4095 × R<sub>LDR</sub> ÷ (R<sub>LDR</sub> + " + RREF + ") &nbsp;·&nbsp; Swing = ADC<sub>dark</sub> − ADC<sub>bright</sub>",
+    formula: EQS(mI("ADC") + EQ + mN("4095") + X_ + mF(R_LDR, R_LDR + mO("+") + R_REF),
+      mI("Swing") + EQ + mS("ADC", "dark") + mO("−") + mS("ADC", "bright")),
     parts: [
       { id: "a", title: RREF + " = 10 kΩ", fields: [
         { k: "lo", label: "ADC, bright", unit: "", ans: 682.5, tol: 0.01, traps: [[3412.5, "Bright means low resistance: use 2 kΩ.", 0.01]], hint: "4095 × 2 ÷ (2 + 10)." },
@@ -209,7 +230,7 @@ var QUESTIONS = [
     why: swings(true) + "<p>With 10 kΩ the reading runs from <b>683</b> to <b>3413</b>, a swing of <b>2730</b>, the longest bar. Moving R<sub>ref</sub> away from 10 kΩ in either direction shortens the bar:</p>" +
       "<ul><li><b>Too small</b> (1 kΩ): R<sub>ref</sub> is tiny next to the LDR, so the ADC pin sits close to 3.3 V and the readings crowd near <b>4095</b>.</li>" +
       "<li><b>Too large</b> (47 kΩ, then 220 kΩ): the readings slide down and crowd near <b>0</b>. 47 kΩ still swings 1944; 220 kΩ only 721.</li></ul>" +
-      Q3_PEAK + "<p>The swing has one peak. Rule of thumb: R<sub>ref</sub> ≈ √(R<sub>bright</sub> × R<sub>dark</sub>) = √(2 × 50) = 10 kΩ. Try other values in the Falstad activity.</p>" },
+      Q3_PEAK + "<p>The swing has one peak. Rule of thumb:</p>" + EQS(R_REF + APX + mSq(mS("R", "bright") + X_ + mS("R", "dark")) + EQ + mSq(mN("2") + X_ + mN("50")) + EQ + mB("10") + mU("kΩ")) + "<p>Try other values in the Falstad activity.</p>" },
 
   { id: "q4", title: "Which circuit?",
     steps: ["Both circuits use the same parts. Choose the circuit whose ADC reading <b>rises</b> when the quantity we care about rises."],
@@ -253,7 +274,7 @@ var QUESTIONS = [
     given: [{ l: "Output before", v: "1000" }, { l: "New reading", v: "2000", sub: "a hand covers the LDR" }, { l: "Sampling", v: "20 ms" }],
     steps: ["Use the filter from Lab 4.2 for one new sample.",
       "Then compare the two filtered traces on the graph and choose a Weight for the lamp."],
-    formula: "Output = (NewInput + Weight × Output) ÷ (Weight + 1)",
+    formula: EQS(mI("Output") + EQ + mF(mI("NewInput") + mO("+") + mI("Weight") + X_ + mI("Output"), mI("Weight") + mO("+") + mN("1"))),
     parts: [
       { id: "a", title: "One sample later", fields: [
         { k: "w1", label: "Output with Weight = 1", unit: "", ans: 1500, tol: 0.002, hint: "(2000 + 1 × 1000) ÷ 2." },
@@ -263,7 +284,8 @@ var QUESTIONS = [
       { id: "c", title: "Choose a Weight for the lamp", given: [{ l: "Rule of thumb", v: "Weight + 1", sub: "samples to cover about 2/3 of a jump" }, { l: "Lamp must react within", v: "0.1 s" }], fields: [
         { k: "w", label: "Largest Weight that reacts in time", opts: [1, 4, 9, 49], unit: "", ans: 4, hint: "0.1 s ÷ 20 ms = how many samples?", wide: 1 }] }
     ],
-    why: "<p>Weight 1: (2000 + 1000) ÷ 2 = <b>1500</b>. Weight 9: (2000 + 9000) ÷ 10 = <b>1100</b>. A larger Weight moves less with each new reading.</p><p>So trace <b>B</b> is Weight 9: smooth but slow. Trace A is fast but still noisy. 0.1 s is 5 samples, so <b>Weight 4</b> is the largest that keeps up. A room-light logger that sends once a minute could use 49.</p><p>Smoother always means slower. The RC filter in the Falstad activity makes the same trade with R × C.</p>" },
+    why: "" + EQS(mT("Weight 1:") + mF(mN("2000") + mO("+") + mN("1") + X_ + mN("1000"), mN("1") + mO("+") + mN("1")) + EQ + mB("1500"),
+      mT("Weight 9:") + mF(mN("2000") + mO("+") + mN("9") + X_ + mN("1000"), mN("9") + mO("+") + mN("1")) + EQ + mB("1100")) + "<p>A larger Weight moves less with each new reading.</p><p>So trace <b>B</b> is Weight 9: smooth but slow. Trace A is fast but still noisy. 0.1 s is 5 samples, so <b>Weight 4</b> is the largest that keeps up. A room-light logger that sends once a minute could use 49.</p><p>Smoother always means slower. The RC filter in the Falstad activity makes the same trade with R × C.</p>" },
 
   { id: "q8", title: "From sensor to MQTT",
     given: [{ l: "Lamp reads", v: "every 20 ms" }, { l: "Dashboard", v: "phone", sub: "may connect at any time" }],
