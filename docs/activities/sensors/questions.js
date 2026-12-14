@@ -132,8 +132,8 @@ var QUESTIONS = [
     why: "<p>3.3 × 15 ÷ 25 = <b>1.98 V</b> in both setups: the voltage comes from the circuit, not from the ADC. The reading is that voltage as a fraction of the ADC's top value: 1.98 ÷ 3.3 × 4095 ≈ <b>2457</b> on 12 bits and 1.98 ÷ 3.3 × 1023 ≈ <b>614</b> on 10 bits. Same light, different numbers, so a threshold written for one ADC is wrong on the other. The homework quiz uses a 10-bit ADC with a 5 V supply: the same method, with 1023 and 5 V.</p>" },
 
   { id: "q2", title: "Is the reading a straight line?",
-    given: [LAMP[1]],
-    steps: ["The graph shows the ADC reading of our circuit for every LDR resistance.",
+    given: [{ l: "LDR", v: "More light → lower R", sub: "bright = low resistance, dark = high resistance" }, LAMP[1]],
+    steps: ["The graph shows the ADC reading of our circuit for every LDR resistance. Low resistance means bright; high resistance means dark.",
       "Read how much the ADC changes across band A and across band B. Both bands are 10 kΩ wide."],
     body: Q2_PLOT,
     parts: [
