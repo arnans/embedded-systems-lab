@@ -173,7 +173,7 @@ var QUESTIONS = [
         { k: "s", label: "The reading changes more for each kΩ when it is", seg: ["Bright", "Dark"], ans: "Bright", hint: "Bright means low LDR resistance. Which band is that?", wide: 1 },
         { k: "d", label: "LDR doubles from 10 kΩ to 20 kΩ. Does the ADC reading double?", seg: YN, ans: "No", hint: "Read the curve at 20 kΩ and compare it with 2048.", wide: 1 }] }
     ],
-    why: "<p>The same 10 kΩ step moves the reading by <b>2048</b> in band A and only <b>136</b> in band B, 15 times less. The divider is <b>not linear</b>: it is steepest when the LDR is near R<sub>ref</sub> and flattens as the LDR gets much larger. At 20 kΩ the reading is 2730, not 4096.</p><p>So in the dark our lamp can hardly tell \"dark\" from \"very dark\". That is fine for a lamp, but a light meter would need a different R<sub>ref</sub> or a conversion back to resistance in code.</p>" },
+    why: "<p>The same 10 kΩ step moves the reading by <b>2048</b> in band A and only <b>136</b> in band B, 15 times less. The divider is <b>not linear</b>: the curve is steepest at low resistance (bright) and flattens as the LDR grows much larger than R<sub>ref</sub>. At 20 kΩ the reading is 2730, not 4096.</p><p>So in the dark our lamp can hardly tell \"dark\" from \"very dark\". That is fine for a lamp, which only needs one threshold, but a light meter would have to convert the reading back to resistance in code.</p>" },
 
   { id: "q3", title: "Which circuit?",
     steps: ["Both circuits use the same parts. Choose the circuit whose ADC reading <b>rises</b> when the quantity we care about rises."],
@@ -203,12 +203,12 @@ var QUESTIONS = [
   { id: "q5", title: "Which sensor works with this code?",
     given: [{ l: "ON above", v: "2500" }, { l: "OFF below", v: "2400" }],
     steps: ["Each sensor's noise is given as ± around the true reading. Its noise band, top to bottom, is twice that.",
-      "The LED stays steady if the noise band is smaller than the gap between ON and OFF."],
+      "The LED stays steady if the noise band is no wider than the gap between ON and OFF."],
     body: code(2400),
     parts: [
       { id: "a", title: "Sensor P: noise ±20", fields: [{ k: "w", label: "Works with this code?", seg: YN, ans: "Yes", hint: "Band = 2 × 20. Gap = 2500 − 2400.", wide: 1 }] },
       { id: "b", title: "Sensor Q: noise ±45", fields: [{ k: "w", label: "Works with this code?", seg: YN, ans: "Yes", hint: "Band = 2 × 45. Gap = 2500 − 2400.", wide: 1 }] },
-      { id: "c", title: "Sensor R: noise ±60", fields: [{ k: "w", label: "Works with this code?", seg: YN, ans: "No", hint: "Band = 2 × 60. Is that smaller than the gap?", wide: 1 }] },
+      { id: "c", title: "Sensor R: noise ±60", fields: [{ k: "w", label: "Works with this code?", seg: YN, ans: "No", hint: "Band = 2 × 60. Is that wider than the gap?", wide: 1 }] },
       { id: "d", title: "Sensor R after the software filter from Lab 4.2: noise ±20", fields: [{ k: "w", label: "Works with this code?", seg: YN, ans: "Yes", hint: "Use the noise after the filter.", wide: 1 }] }
     ],
     why: "<p>The gap is 100. P (band 40) and Q (band 90) work. R (band 120) is wider than the gap, so noise alone can flip the LED. The same R works once it is filtered (band 40).</p><p>Filter first, then hysteresis: the filter shrinks the noise, so a smaller gap is enough and the lamp switches closer to the light level we want. Next question: what the filter costs.</p>" },
@@ -223,8 +223,8 @@ var QUESTIONS = [
         "In the Lab 4.2 code both are the same variable: <code>Output = (NewInput + Weight * Output) / (Weight + 1);</code> overwrites the old value with the new one."),
     parts: [
       { id: "a", title: "One sample later", fields: [
-        { k: "w1", label: "Output with Weight = 1", unit: "", ans: 1500, tol: 0.002, hint: "(2000 + 1 × 1000) ÷ 2." },
-        { k: "w9", label: "Output with Weight = 9", unit: "", ans: 1100, tol: 0.002, traps: [[1900, "The Weight multiplies the old Output, not the new reading.", 0.005]], hint: "(2000 + 9 × 1000) ÷ 10." }] },
+        { k: "w1", label: "Output<sub>new</sub> with Weight = 1", unit: "", ans: 1500, tol: 0.002, hint: "(2000 + 1 × 1000) ÷ 2." },
+        { k: "w9", label: "Output<sub>new</sub> with Weight = 9", unit: "", ans: 1100, tol: 0.002, traps: [[1900, "The Weight multiplies the old Output, not the new reading.", 0.005]], hint: "(2000 + 9 × 1000) ÷ 10." }] },
       { id: "b", title: "Which trace is which?", body: Q7_PLOT, fields: [
         { k: "t", label: "Trace that uses Weight = 9", seg: ["A", "B"], ans: "B", hint: "A larger Weight trusts the old Output more. Is that trace smoother or faster?", wide: 1 }] },
       { id: "c", title: "Choose a Weight for the lamp", given: [{ l: "Lamp must react within", v: "0.1 s", sub: "after a hand covers the LDR" }, { l: "One sample every", v: "20 ms" }],
