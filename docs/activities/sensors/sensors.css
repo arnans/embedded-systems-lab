@@ -30,6 +30,9 @@
 .plot .ln.raw { stroke: var(--muted); stroke-width: 1; opacity: .7; }
 .plot .dot { fill: var(--s1); stroke: var(--card); stroke-width: 2; }
 .plot .val { fill: var(--fg); font: 700 12px system-ui, sans-serif; }
+.plot .bar { fill: var(--s1); }
+.plot .todo { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.plot .rl { fill: var(--fg); font: 700 12px system-ui, sans-serif; }
 .plot .tag { fill: var(--fg); font: 700 14px system-ui, sans-serif; }
 .sw { display: inline-block; width: 16px; height: 3px; margin: 0 4px 3px 0; vertical-align: middle; border-radius: 2px; }
 .sw.raw { background: var(--muted); }
