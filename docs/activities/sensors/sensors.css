@@ -10,6 +10,8 @@
 .ckt svg { display: block; width: 100%; height: auto; }
 .ckt text { fill: currentColor; stroke: none; font: 15px system-ui, sans-serif; }
 .ckt text.pin { font-weight: 700; }
+.ckts .eq { align-self: center; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.eq math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-size: 1.45rem; }
 
 /* graphs */
 .fig { margin: 0 0 14px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
