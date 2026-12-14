@@ -16,7 +16,7 @@ var LAMP = [
 ];
 
 /* ---------- drawings ---------- */
-function divider(top, bottom, title) {          // vertical divider: 3.3 V, top resistor, ADC node, bottom resistor, GND
+function divider(top, bottom, title, note) {          // vertical divider: 3.3 V, top resistor, ADC node, bottom resistor, GND
   function res(y, name, sensor) {
     return '<rect x="98" y="' + y + '" width="24" height="56" rx="3"/>' +
       (sensor ? '<path d="M84 ' + (y + 52) + 'L134 ' + (y + 6) + '"/><path d="M134 ' + (y + 6) + 'l-11 2m11 -2l-3 11"/>' : '') +
@@ -29,9 +29,11 @@ function divider(top, bottom, title) {          // vertical divider: 3.3 V, top 
     '<path d="M110 26V46M110 102V158M110 214V232M92 232H128M98 240H122M105 248H115M110 130H176"/>' +
     res(46, top === "Rref" ? "R ref" : top, isS(top)) + res(158, bottom === "Rref" ? "R ref" : bottom, isS(bottom)) +
     '</g><circle cx="110" cy="130" r="5" fill="currentColor"/>' +
-    '<text x="110" y="18" text-anchor="middle" class="pin">3.3 V</text><text x="182" y="136" class="pin">ADC</text></svg></figure>';
+    '<text x="110" y="18" text-anchor="middle" class="pin">3.3 V</text><text x="182" y="136" class="pin">ADC</text></svg>' +
+    (note ? '<p class="note">' + note + '</p>' : '') + '</figure>';
 }
 var CKT_A = divider("Rref", "Sensor", "Circuit A"), CKT_B = divider("Sensor", "Rref", "Circuit B");
+var NOTE_A = "ADC <b>follows</b> the sensor's resistance<br>R ↑ → ADC ↑", NOTE_B = "ADC goes <b>opposite</b> to the sensor's resistance<br>R ↑ → ADC ↓";
 
 function rng(seed) { return function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
 /* plot: x, y ranges; xt, yt ticks [value, label]; grid extra unlabelled y lines; lines [{pts, cls}]; bands [{x0, x1, label}];
@@ -193,7 +195,7 @@ var QUESTIONS = [
 
   { id: "q4", title: "Which circuit?",
     steps: ["Both circuits use the same parts. Choose the circuit whose ADC reading <b>rises</b> when the quantity we care about rises."],
-    body: '<div class="ckts">' + CKT_A + CKT_B + '</div>',
+    body: '<div class="ckts">' + divider("Rref", "Sensor", "Circuit A", NOTE_A) + divider("Sensor", "Rref", "Circuit B", NOTE_B) + '</div>',
     parts: [
       { id: "a", title: "<b>Night lamp</b>: the reading should rise as it gets <b>darker</b>", body: '<p class="muted">An LDR\'s resistance rises in the dark.</p>', fields: [
         { k: "c", label: "Circuit", seg: ["A", "B"], ans: "A", hint: "Which circuit's voltage rises when the sensor's resistance rises? Try the formula with a large sensor resistance.", wide: 1 }] },
