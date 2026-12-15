@@ -26,21 +26,48 @@
   .ago { font-size: .75rem; color: var(--muted); }
   .sum { display: flex; flex-wrap: wrap; gap: 16px; margin: 8px 0 4px; }
   .sum div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  .join { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 10px 14px; cursor: pointer; }
+  .join #qr { width: 220px; height: 220px; padding: 8px; background: #fff; border-radius: 8px; }
+  .join #qr svg { display: block; width: 100%; height: 100%; }
+  .join .jt b { font-size: 1.5rem; }
+  .join .url { display: block; margin-top: 4px; font-size: 1rem; color: var(--muted); word-break: break-all; max-width: 15em; }
+  .join .hide { display: block; margin-top: 8px; font-size: .75rem; color: var(--muted); }
+  .join.small #qr { width: 72px; height: 72px; padding: 4px; }
+  .join.small .url, .join.small .hide { display: none; }
   input[type=date] { font: inherit; min-height: 40px; border-radius: 8px; border: 1px solid var(--line); background: var(--input); color: var(--fg); padding: 4px 8px; }
 </style>
 </head>
 <body>
 <main>
 <div class="top">
-  <h1>Sensor inputs — participation</h1>
-  <label>Day <input type="date" id="day"></label>
+  <div>
+    <h1>Sensor inputs — participation</h1>
+    <label>Day <input type="date" id="day"></label>
+  </div>
+  <aside class="join" id="join" title="Click to make the QR code smaller or larger">
+    <div id="qr" role="img" aria-label="QR code for the quiz"></div>
+    <div class="jt"><b>Scan to join</b><span class="url" id="qurl"></span><span class="hide">click to shrink</span></div>
+  </aside>
 </div>
 <p class="muted">Each bar is one question: light is answered, dark is checked and correct. A group counts as participating once it answers anything. <span id="conn">connecting…</span></p>
 <div class="sum" id="sum"></div>
 <div class="pace" id="pace"></div>
 <div id="board"></div>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="config.js?v=2"></script>
+<script>
+/* QR code to the student quiz, drawn in the page (same library as the MQTT wall) */
+(function () {
+  var QUIZ_URL = "https://arnans.github.io/embedded-systems-lab/activities/sensors/";
+  document.getElementById("qurl").textContent = QUIZ_URL.replace("https://", "");
+  try {
+    var qr = qrcode(0, "M"); qr.addData(QUIZ_URL); qr.make();
+    document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  } catch (e) { document.getElementById("qr").hidden = true; }   // offline: the address alone still works
+  document.getElementById("join").addEventListener("click", function () { this.classList.toggle("small"); });
+})();
+</script>
 <script>
 var tree = {}, es = null;
 var dayInput = document.getElementById("day");
