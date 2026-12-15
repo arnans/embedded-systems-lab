@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embedded Systems Lab · CPE, Chiang Mai University</title>
+<!--
+  Public index of this site (GitHub Pages, main /docs).
+  Layout: one <section class="course"> per course. Inside it, material that every term uses
+  (lab sheets) comes first, then one <section class="term"> per semester, newest first.
+  Only things run in a particular term (in-class quizzes, worksheets, slides) go under a term.
+  To add a class activity: copy one <li> into the right term list, newest at the top.
+-->
+<style>
+  :root {
+    --bg: #fafaf7; --fg: #1d1d1b; --muted: #6b6b66; --card: #fff; --line: #e2e0d8;
+    --accent: #1f6f5c; --accent-soft: #e3f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ecebe6; --muted: #a09f98; --card: #212120; --line: #3a3936;
+            --accent: #5cc0a3; --accent-soft: #1d3530; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Leelawadee UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+  a { color: var(--accent); }
+  header { padding: 28px 0 8px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0; }
+  .course { margin-top: 28px; }
+  .course > h2 { font-size: 1.35rem; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 24px 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  h3 .sub { font-size: .9rem; font-weight: 400; color: var(--muted); }
+  ul.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul.items li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px;
+    display: grid; grid-template-columns: 7.5rem 1fr; gap: 2px 14px; align-items: baseline; }
+  .date { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .what { font-weight: 600; }
+  .what a { text-decoration: none; }
+  .what a:hover { text-decoration: underline; }
+  .kind { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 6px; background: var(--accent-soft);
+    color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; }
+  .extra { grid-column: 2; color: var(--muted); font-size: .9rem; }
+  .extra a { color: var(--muted); }
+  ol.sheets { margin: 0; padding-left: 0; list-style: none; columns: 2 16rem; column-gap: 24px; }
+  ol.sheets li { break-inside: avoid; padding: 3px 0; }
+  ol.sheets .n { display: inline-block; min-width: 2.2rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  footer { margin-top: 40px; color: var(--muted); font-size: .85rem; }
+  @media (max-width: 520px) {
+    ul.items li { grid-template-columns: 1fr; }
+    .extra { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Embedded Systems Lab</h1>
+  <p class="lead">Lab sheets and class activities · Computer Engineering, Chiang Mai University</p>
+</header>
+
+<section class="course" aria-labelledby="c261314">
+  <h2 id="c261314">261314 Embedded Systems and Automation</h2>
+
+  <h3>Lab sheets <span class="sub">used every term · Thai · on GitHub</span></h3>
+  <ol class="sheets">
+    <li><span class="n">1</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/1%20MCU%20Setup.md">MCU setup</a></li>
+    <li><span class="n">1A</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/1A%20MCU%20wokwi.md">ESP32 on Wokwi</a></li>
+    <li><span class="n">1B</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/1B%20MCU%20GoGo%20CM%20board.md">GoGo CM board</a></li>
+    <li><span class="n">1C</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/1C%20MCU%20breadboard%20circuit.md">Breadboard circuit</a></li>
+    <li><span class="n">2</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/2%20Actuator%20Driver%20DC.md">DC actuator drivers</a></li>
+    <li><span class="n">3</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/3%20Actuator%20Driver%20AC.md">AC actuator drivers</a></li>
+    <li><span class="n">4</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/4%20Lab%20Sensor.md">Sensors</a></li>
+    <li><span class="n">5</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/5%20IoT%20MQTT.md">IoT with MQTT</a></li>
+    <li><span class="n">6</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/6%20i2c.md">I²C</a></li>
+    <li><span class="n">7</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/7%20Interrupts.md">Interrupts</a></li>
+    <li><span class="n">8</span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/8%20pwm.md">PWM</a></li>
+    <li><span class="n"></span><a href="https://github.com/arnans/embedded-systems-lab/blob/main/schematics/GoGo%20CM%20schematic.pdf">GoGo CM schematic (PDF)</a></li>
+  </ol>
+
+  <section class="term" aria-labelledby="t2-2569">
+    <h3 id="t2-2569">Semester 2/2569 <span class="sub">in-class activities, newest first</span></h3>
+    <ul class="items">
+      <li>
+        <span class="date">Tue 15 Dec 2026</span>
+        <span class="what"><a href="activities/sensors/">Sensor inputs: the night lamp</a><span class="kind">Quiz</span></span>
+        <span class="extra">Voltage divider, hysteresis, filter, MQTT · <a href="activities/sensors/board.html">projector board</a></span>
+      </li>
+      <li>
+        <span class="date">Tue 8 Dec 2026</span>
+        <span class="what"><a href="slides/driver-reflection.html">Choosing a driver: fail, then fix</a><span class="kind">Slides</span></span>
+        <span class="extra">Driver exercise debrief · ← → to move</span>
+      </li>
+      <li>
+        <span class="date">Fri 4 Dec 2026</span>
+        <span class="what"><a href="activities/drivers/">Choosing drivers</a><span class="kind">Quiz</span></span>
+        <span class="extra">BJT and MOSFET drivers · <a href="activities/drivers/board.html">projector board</a></span>
+      </li>
+      <li>
+        <span class="date">Tue 1 Dec 2026</span>
+        <span class="what"><a href="activities/power/">Power sources and converters</a><span class="kind">Worksheet</span></span>
+        <span class="extra"><a href="activities/power/board.html">projector board</a></span>
+      </li>
+    </ul>
+  </section>
+</section>
+
+<footer>
+  <p>Add <code>?preview</code> to a quiz address to try it without sending answers to the board.
+  Source: <a href="https://github.com/arnans/embedded-systems-lab">github.com/arnans/embedded-systems-lab</a></p>
+</footer>
+</main>
+</body>
+</html>
