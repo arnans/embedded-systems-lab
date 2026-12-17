@@ -1,0 +1,59 @@
+/* additions to ../power/ws.css, ../drivers/drivers.css and ../sensors/sensors.css */
+.ckt { width: 190px; }
+.ckt .fill { fill: currentColor; }
+.ckt text.sm { font-size: 12px; }
+.sys { margin: 10px auto 14px; max-width: 440px; color: var(--fg); }
+.sys svg { display: block; width: 100%; height: auto; }
+.sys .bx rect { fill: var(--card); stroke: currentColor; stroke-width: 2; }
+.sys text { fill: currentColor; font: 700 13px system-ui, sans-serif; }
+.sys text.sm { font-weight: 400; font-size: 11px; fill: var(--muted); }
+.sys .bx text.sm { fill: currentColor; }
+
+/* current-flow overlay on the driver drawing */
+.ckt .flow { fill: none; stroke: var(--s1); stroke-width: 7; stroke-linejoin: round; opacity: .3; }
+.ckt .arr, .sch .arr { fill: var(--s1); stroke: none; }
+
+/* intro pages */
+.intro .lede { margin: 0 0 12px; font-size: 1.1rem; font-weight: 700; }
+.ihead { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-start; }
+.ihead .photos { flex: 1 1 240px; max-width: 340px; display: grid; gap: 10px; }
+.ihead .what { flex: 1 1 260px; }
+.ihead .what h3:first-child { margin-top: 0; }
+.ihead .what p { margin: 0 0 8px; }
+.photo { margin: 0; }
+.photo img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.photo figcaption { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+.about { margin: 0 0 12px; font-size: .92rem; }
+.nav a.near { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+
+/* wider schematics */
+.sch { margin: 0 auto 14px; max-width: 400px; color: var(--fg); }
+.sch svg { display: block; width: 100%; height: auto; }
+.sch text { fill: currentColor; stroke: none; font: 14px system-ui, sans-serif; }
+.sch text.lbl { font-weight: 700; }
+.sch text.sm { font-size: 12px; }
+.sch .fill { fill: currentColor; }
+.sch .chip { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.sch .gap { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+
+/* before / after graphs */
+.ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.ba .fig { margin: 0; }
+.bah { margin: 0 0 2px; font-size: .92rem; color: var(--fg) !important; }
+.tag { display: inline-block; padding: 0 7px; border-radius: 6px; font-size: .8rem; }
+.tag.before { background: var(--bad-soft); color: var(--bad); }
+.tag.after { background: var(--ok-soft); color: var(--ok); }
+.banote { margin: 6px 0 14px; font-size: .88rem; }
+.plot .lim { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 5 4; fill: none; }
+.plot .ev { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+.plot .evt { fill: var(--muted); font: 11px system-ui, sans-serif; }
+.plot .nt { fill: var(--fg); font: 600 11.5px system-ui, sans-serif; }
+.intro h4 { margin: 4px 0 6px; font-size: .95rem; }
+
+/* MOV vs TVS table */
+.cmp { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: .92rem; }
+.cmp th, .cmp td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.cmp th { color: var(--muted); font-weight: 700; }
+.cmp td:first-child { color: var(--muted); }
+.fig.solo { max-width: 440px; margin: 0 auto 14px; }
+.sch figcaption { text-align: center; font-size: .85rem; color: var(--muted); }
