@@ -105,6 +105,87 @@ function uln2003() {                            // one ULN2003 channel driving a
 var RELAY_PHOTO = '<figure class="photo part-photo"><img src="img/relay-module.jpg" width="640" height="441" alt="A blue one-channel relay module on a small black board. Below the relay are D1, a small black diode, and Q1, a transistor; the pins on the right are marked S, plus and minus." loading="lazy">' +
   '<figcaption>A typical one-channel relay module. D1 is the diode across the relay coil; Q1 is the transistor that drives the coil.</figcaption></figure>';
 
+var RAIL_SVG = '<figure class="sch"><svg viewBox="0 0 340 186" role="img" aria-label="The board\'s 12 volt input rail runs to a 12 volt to 5 volt converter, which feeds the ESP32. Spikes arrive on the 12 volt rail. A part marked with a question mark connects from the rail to GND, just in front of the converter.">' +
+  '<rect class="chip" x="96" y="88" width="28" height="40" rx="4"/>' +
+  '<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M24 64H150M232 64H258M24 160H300M110 64V88M110 128V160M191 104V160M300 104V160"/>' +
+  '<rect x="150" y="40" width="82" height="64" rx="4"/><rect x="258" y="40" width="74" height="64" rx="4"/>' +
+  '<circle cx="19" cy="64" r="5" stroke-width="2"/><circle cx="19" cy="160" r="5" stroke-width="2"/>' +
+  '<path d="M58 40H68L73 14L79 46L84 30L89 40H98" stroke-width="2"/></g>' +
+  '<circle cx="110" cy="64" r="4.5" fill="currentColor"/><circle cx="110" cy="160" r="4.5" fill="currentColor"/>' +
+  '<circle cx="191" cy="160" r="4.5" fill="currentColor"/>' +
+  '<text x="4" y="52" class="lbl">+12 V</text><text x="4" y="182" class="sm">GND</text><text x="104" y="22" class="sm">spikes</text>' +
+  '<text x="110" y="114" text-anchor="middle" class="lbl">?</text>' +
+  '<text x="191" y="68" text-anchor="middle" class="sm">12 V → 5 V</text><text x="191" y="84" text-anchor="middle" class="sm">converter</text>' +
+  '<text x="245" y="58" text-anchor="middle" class="sm">5 V</text><text x="295" y="76" text-anchor="middle" class="lbl">ESP32</text></svg>' +
+  '<figcaption>The part goes from the 12 V rail to GND, just in front of the converter.</figcaption></figure>';
+
+function sub(v, s) { return v + '<tspan dy="4" font-size="10">' + s + '</tspan><tspan dy="-4">'; }   // SVG text subscript; close with </tspan>
+
+var LED_LOOP = '<figure class="sch"><svg viewBox="0 0 300 196" role="img" aria-label="The LED side of the opto-isolator. The ESP32 GPIO, at 3.3 volts, feeds a resistor R, value unknown, then the opto\'s LED, which drops 1.2 volts, then back to the ESP32 GND 1. A current of 10 milliamps flows around the loop.">' +
+  '<rect x="8" y="26" width="84" height="150" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>' +
+  '<rect class="chip" x="196" y="74" width="96" height="52" rx="6"/>' +
+  '<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M92 50H112M156 50H220M220 150V160H92"/><rect x="112" y="44" width="44" height="12" rx="2"/>' + diode(220, 50, 150, false) +
+  '<path d="M236 92H258M236 108H258"/></g>' +
+  arrow(186, 50, "r") + arrow(262, 92, "r") + arrow(262, 108, "r") +
+  '<text x="50" y="106" text-anchor="middle" class="lbl">ESP32</text>' +
+  '<text x="86" y="45" text-anchor="end" class="sm">GPIO</text><text x="86" y="70" text-anchor="end" class="sm">3.3 V</text>' +
+  '<text x="86" y="155" text-anchor="end" class="sm">GND 1</text>' +
+  '<text x="134" y="36" text-anchor="middle" class="lbl">R = ?</text>' +
+  '<text x="114" y="74" class="sm">+</text><text x="154" y="74" text-anchor="end" class="sm">−</text><text x="134" y="78" text-anchor="middle" class="sm">' + sub("V", "R") + '</tspan></text>' +
+  '<text x="168" y="38" class="lbl">' + sub("I", "F") + ' = 10 mA</tspan></text>' +
+  '<text x="190" y="104" text-anchor="end" class="lbl">' + sub("V", "F") + ' = 1.2 V</tspan></text>' +
+  '<text x="230" y="144" class="sm">PC817 LED</text></svg>' +
+  '<figcaption>One loop: GPIO → R → the LED → GND 1. The same 10 mA flows through R and the LED.</figcaption></figure>';
+
+function optoSides(top) {                       // top: the overview in the Given card, R highlighted; else the 6.2 drawing with the GND question
+  return '<figure class="sch' + (top ? ' in-given' : '') + '"><svg viewBox="0 0 360 230" role="img" aria-label="The whole opto-isolated driver. Left, the ESP32 side, powered by USB 5 volts: the GPIO drives the opto\'s LED through ' + (top ? 'the resistor R, highlighted' : 'R') + ', and the LED returns to GND 1. Right, the relay side, powered by the 12 volt adapter: the phototransistor\'s collector goes to plus 12 volts and its emitter drives the 2N3904 and relay, which return to GND 2. Light crosses the gap inside the PC817.' + (top ? '' : ' A dashed line marked join, with a question mark, runs between GND 1 and GND 2.') + '">' +
+  '<rect class="chip" x="150" y="50" width="100" height="100" rx="6"/><path d="M200 58V142" class="gap"/>' +
+  (top ? '<rect class="hl" x="94" y="42" width="52" height="40" rx="8"/>' : '<path d="M170 200H250" class="gap"/>') +
+  '<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<rect x="10" y="50" width="70" height="100" rx="4"/><rect x="280" y="100" width="70" height="70" rx="4"/>' +
+  '<path d="M80 70H100M140 70H170M170 130V200H45V150"/><rect x="100" y="64" width="40" height="12" rx="2"/>' + diode(170, 70, 130, false) +
+  '<path d="M182 92H206M182 108H206"/>' +
+  '<path d="M222 80V112" stroke-width="4"/><path d="M222 88L236 76V30H344M222 104L236 116V130H280M315 30V100M315 170V200M250 200H344"/></g>' +
+  arrow(210, 92, "r") + arrow(210, 108, "r") + '<path class="fill" d="M236 116L225 111.8L230.2 105.8Z"/>' +
+  '<circle cx="315" cy="30" r="4.5" fill="currentColor"/>' +
+  '<text x="45" y="105" text-anchor="middle" class="lbl">ESP32</text><text x="45" y="40" text-anchor="middle" class="sm">USB 5 V</text>' +
+  '<text x="76" y="74" text-anchor="end" class="sm">GPIO</text><text x="120" y="58" text-anchor="middle" class="' + (top ? 'lbl' : 'sm') + '">R</text>' +
+  '<text x="200" y="44" text-anchor="middle" class="lbl">PC817</text><text x="194" y="166" text-anchor="middle" class="sm">light</text>' +
+  '<text x="344" y="22" text-anchor="end" class="sm">+12 V from the 12 V adapter</text>' +
+  '<text x="315" y="130" text-anchor="middle" class="sm">2N3904</text><text x="315" y="146" text-anchor="middle" class="sm">and relay</text>' +
+  '<text x="12" y="220" class="sm">GND 1</text><text x="344" y="220" text-anchor="end" class="sm">GND 2</text>' +
+  (top ? '' : '<text x="210" y="192" text-anchor="middle" class="lbl">join?</text>') + '</svg>' +
+  '<figcaption>' + (top ? 'R is the resistor in series with the opto\'s LED, on the ESP32 side.'
+    : 'Left: the ESP32 side, on USB 5 V. Right: the relay side, on the 12 V adapter. The dashed line is the GND question.') + '</figcaption></figure>';
+}
+
+function slot(x, y, w, h, t, tx, ty) {            // an empty dashed slot for a protection part, lettered
+  return '<rect class="chip slot" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4"/>' +
+    '<text x="' + (tx || x + w / 2) + '" y="' + (ty || y + h / 2 + 5) + '" text-anchor="middle" class="lbl">' + t + '</text>';
+}
+var CTRL_SVG = '<figure class="sch wide"><svg viewBox="0 0 410 262" role="img" aria-label="The pump controller with five empty slots. The 12 volt input passes through slot B, in series, to the 12 volt rail. The rail feeds the relay coil; slot A sits across the coil. The coil\'s bottom goes to the 2N3904 collector; its emitter goes to ground. The ESP32 drives the 2N3904 base through slot E. The float switch cable enters an ESP32 input; slot D runs from that input to ground. On the 220 volt side, slot C sits across Line and Neutral, then the relay contacts switch the pump.">' +
+  slot(50, 20, 40, 20, "B") + slot(280, 55, 20, 40, "A") + slot(166, 140, 40, 20, "E") + slot(50, 196, 20, 30, "D") + slot(310, 206, 20, 30, "C") +
+  '<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M17 30H50M90 30H250V50M250 40H290V55M290 95V112H250"/><rect x="238" y="50" width="24" height="50" rx="3"/>' +
+  '<rect x="90" y="120" width="60" height="80" rx="4"/><path d="M150 150H166M206 150H236"/>' +
+  '<path d="M236 136V164" stroke-width="4"/><circle cx="244" cy="150" r="22" stroke-width="1.5"/>' +
+  '<path d="M236 143L250 133V100M236 157L250 167V206M240 206H260M244 213H256M248 220H252"/>' +
+  '<path d="M17 180H90M60 180V196M60 226V236M50 236H70M55 243H65M59 250H61"/>' +
+  '<path d="M300 196H345M362 184L345 196M365 196H385V207M300 246H385V235M320 196V206M320 236V246"/><circle cx="385" cy="221" r="14"/>' +
+  '<circle cx="12" cy="30" r="5" stroke-width="2"/><circle cx="12" cy="180" r="5" stroke-width="2"/></g>' +
+  '<path class="fill" d="M250 167L238.7 163.9L243.3 157.3Z"/>' +
+  '<circle cx="250" cy="40" r="4.5" fill="currentColor"/><circle cx="250" cy="112" r="4.5" fill="currentColor"/><circle cx="60" cy="180" r="4.5" fill="currentColor"/>' +
+  '<circle cx="320" cy="196" r="4.5" fill="currentColor"/><circle cx="320" cy="246" r="4.5" fill="currentColor"/>' +
+  '<circle cx="345" cy="196" r="3" fill="currentColor"/><circle cx="365" cy="196" r="3" fill="currentColor"/>' +
+  '<text x="4" y="16" class="sm">12 V in</text><text x="4" y="168" class="sm">float switch</text>' +
+  '<text x="120" y="165" text-anchor="middle" class="lbl">ESP32</text><text x="232" y="80" text-anchor="end" class="sm">relay coil</text>' +
+  '<text x="242" y="198" text-anchor="end" class="sm">2N3904</text><text x="296" y="200" text-anchor="end" class="sm">L</text><text x="296" y="250" text-anchor="end" class="sm">N</text>' +
+  '<text x="337" y="226" class="sm">220 V</text><text x="355" y="178" text-anchor="middle" class="sm">relay contacts</text>' +
+  '<text x="385" y="226" text-anchor="middle" class="lbl">P</text><text x="385" y="260" text-anchor="middle" class="sm">pump</text></svg>' +
+  '<figcaption>The pump controller with an empty slot, A to E, for each protection part.</figcaption></figure>';
+
 var PROT = ["Flyback diode", "Polyswitch", "MOV", "TVS", "Opto-isolator"];
 
 var QUESTIONS = [
@@ -185,7 +266,7 @@ var QUESTIONS = [
     parts: [
       { id: "a", title: "Lightning surge on the 220 V line that feeds the pump: about 100 J", fields: [{ k: "c", label: "Part", seg: ["MOV", "TVS"], ans: "MOV", hint: "Which part can absorb 100 J?", wide: 1 }] },
       { id: "b", title: "Static zap from a finger on the float-switch cable, into an ESP32 pin: a few millijoules, over in nanoseconds", fields: [{ k: "c", label: "Part", seg: ["MOV", "TVS"], ans: "TVS", hint: "Small energy, very fast, and an MCU pin to protect.", wide: 1 }] },
-      { id: "c", title: "Spikes on our board's 12 V rail, in front of the 5 V converter that feeds the ESP32", fields: [{ k: "c", label: "Part", seg: ["MOV", "TVS"], ans: "TVS", hint: "A DC rail on the board, protecting ICs.", wide: 1 }] }
+      { id: "c", title: "Spikes on our board's 12 V rail, in front of the 5 V converter that feeds the ESP32", body: RAIL_SVG, fields: [{ k: "c", label: "Part", seg: ["MOV", "TVS"], ans: "TVS", hint: "A DC rail on the board, protecting ICs.", wide: 1 }] }
     ],
     why: "<p><b>MOV</b> for the 220 V line: only it can absorb a surge of 100 J. It goes across Line and Neutral. Each big surge wears it a little, so in a mains panel it is a part we replace.</p>" +
       "<p><b>TVS</b> for the float-switch input and the 12 V rail: the energy is small, it must react fast, and it fits on our board. Choose one that starts to conduct just above the line's normal voltage.</p>" },
@@ -195,12 +276,12 @@ var QUESTIONS = [
       { l: "ESP32 side", v: "USB 5 V", sub: "GND 1" }, { l: "Relay side", v: "12 V adapter", sub: "GND 2" }],
     steps: ["We put an opto-isolator between the GPIO and the 2N3904, and give the ESP32 its own supply (USB 5 V). The GPIO lights an LED inside the chip; a phototransistor on the relay side sees the light and turns the 2N3904 on.",
       "Find the resistor for the opto's LED, then decide how the two sides connect."],
-    formula: EQS(mI("R") + EQ + mF(mS("V", "GPIO") + mO("−") + mS("V", "F"), mS("I", "F"))) +
+    formula: optoSides(true) + EQS(mI("R") + EQ + mF(mS("V", "GPIO") + mO("−") + mS("V", "F"), mS("I", "F"))) +
       WHERE([[mS("V", "GPIO"), "GPIO high: 3.3 V"], [mS("V", "F"), "LED forward voltage: 1.2 V"], [mS("I", "F"), "LED current: 10 mA = 0.01 A"]]),
     parts: [
-      { id: "a", title: "The LED resistor", fields: [
+      { id: "a", title: "The LED resistor", body: LED_LOOP, fields: [
         { k: "r", label: "Resistor", unit: "Ω", ans: 210, tol: 0.01, traps: [[330, "That leaves out the LED's 1.2 V. The resistor only gets 3.3 − 1.2.", 0.01], [120, "That is the LED's voltage. The resistor gets 3.3 − 1.2.", 0.01]], hint: "(3.3 − 1.2) ÷ 0.01." }] },
-      { id: "b", title: "The two sides", fields: [
+      { id: "b", title: "The two sides", body: optoSides(false), fields: [
         { k: "x", label: "What crosses from the ESP32 side to the relay side?", opts: ["Light only", "Current, through a shared GND", "Both"], ans: "Light only", wide: 1 },
         { k: "g", label: "Join GND 1 and GND 2 with a wire?", seg: YN, ans: "No", hint: "What would a shared wire carry back to the ESP32?", wide: 1 },
         { k: "s", label: "Does the relay side still need its own supply?", seg: YN, ans: "Yes", hint: "If both sides share a supply, they share its wires too.", wide: 1 }] }
@@ -210,15 +291,15 @@ var QUESTIONS = [
       "<p>Only <b>light</b> crosses the chip. Keep <b>GND 1 and GND 2 apart</b> and give each side <b>its own supply</b>: then noise, spikes or a wiring fault on the relay side has no wire to reach the ESP32, or the person holding its USB cable. Join the grounds and the isolation is gone.</p>" },
 
   { id: "q7", title: "Our controller, protected",
-    steps: ["Put each protection part where it belongs. Each part is used once."],
-    body: SYS_SVG,
+    steps: ["Put each protection part in its slot, A to E. Each part is used once."],
+    body: CTRL_SVG,
     parts: [
       { id: "a", title: "Five places", fields: [
-        { k: "coil", label: "Across the 12 V relay coil", opts: PROT, ans: "Flyback diode", wide: 1 },
-        { k: "in", label: "In series with the board's 12 V input", opts: PROT, ans: "Polyswitch", wide: 1 },
-        { k: "ac", label: "Across Line and Neutral, where the pump gets 220 V", opts: PROT, ans: "MOV", wide: 1 },
-        { k: "fl", label: "On the float-switch input, at the ESP32 pin", opts: PROT, ans: "TVS", wide: 1 },
-        { k: "iso", label: "Between the ESP32 pin and the 2N3904", opts: PROT, ans: "Opto-isolator", wide: 1 }] }
+        { k: "coil", label: "A: across the 12 V relay coil", opts: PROT, ans: "Flyback diode", wide: 1 },
+        { k: "in", label: "B: in series with the board's 12 V input", opts: PROT, ans: "Polyswitch", wide: 1 },
+        { k: "ac", label: "C: across Line and Neutral, where the pump gets 220 V", opts: PROT, ans: "MOV", wide: 1 },
+        { k: "fl", label: "D: on the float-switch input, at the ESP32 pin", opts: PROT, ans: "TVS", wide: 1 },
+        { k: "iso", label: "E: between the ESP32 pin and the 2N3904", opts: PROT, ans: "Opto-isolator", wide: 1 }] }
     ],
     why: "<p>Flyback diode on the coil (questions 1–3), polyswitch on the input (4), MOV on the mains and TVS on the input wire (5), opto-isolator between the logic and the power side (6).</p>" +
       "<p>An industrial PLC is built the same way: opto-isolators on every input terminal and relays on the outputs, so a fault in the field wiring stops at the terminals and never reaches the microcontroller inside.</p>" +

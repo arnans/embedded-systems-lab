@@ -145,7 +145,7 @@ var TVS_TABLE = '<table class="cmp"><thead><tr><th></th><th>MOV</th><th>TVS</th>
   '<tr><td>Protects</td><td>mains lines, power loads</td><td>ICs, MCU pins, DC rails</td></tr></tbody></table>';
 
 /* ---------- 5 opto-isolator ---------- */
-var OPTO_CKT = '<figure class="sch"><svg viewBox="0 0 360 196" role="img" aria-label="Inside the PC817: on the left an LED, lit from the GPIO through a 220 ohm resistor, returns to ground 1. On the right a phototransistor, its collector to 12 volts through 4.7 kilohms, its emitter to the 2N3904 base. Only light crosses the gap between them.">' +
+var OPTO_CKT = '<figure class="sch"><svg viewBox="0 0 360 196" role="img" aria-label="Inside the PC817: on the left an LED, lit from the GPIO through a resistor R, returns to ground 1. On the right a phototransistor, its collector to 12 volts through 4.7 kilohms, its emitter to the 2N3904 base. Only light crosses the gap between them.">' +
   '<rect x="128" y="44" width="112" height="96" rx="6" class="chip"/>' +
   '<path d="M184 52V132" class="gap"/>' +
   '<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
@@ -153,7 +153,7 @@ var OPTO_CKT = '<figure class="sch"><svg viewBox="0 0 360 196" role="img" aria-l
   '<path d="M206 78V112" stroke-width="4"/><path d="M206 88L220 76V20H250M290 20H318M206 102L220 114V160H250"/><rect x="250" y="14" width="40" height="12" rx="2"/>' +
   '<path d="M164 86l18 0M164 104l18 0"/></g>' +
   arrow(184, 86, "r") + arrow(184, 104, "r") + '<path class="fill" d="M220 114L210.6 111.2L215.8 105.2Z" fill="currentColor"/>' +
-  '<text x="4" y="65" class="lbl sm">GPIO</text><text x="78" y="48" text-anchor="middle" class="sm">220 Ω</text>' +
+  '<text x="4" y="65" class="lbl sm">GPIO</text><text x="78" y="48" text-anchor="middle" class="sm">R</text>' +
   '<text x="270" y="40" text-anchor="middle" class="sm">4.7 kΩ</text><text x="322" y="25" class="sm lbl">+12 V</text>' +
   '<text x="254" y="165" class="sm">to 2N3904 base</text><text x="184" y="40" text-anchor="middle" class="lbl">PC817</text>' +
   '<text x="4" y="190" class="sm">ESP32 side: USB 5 V, GND 1</text><text x="356" y="190" text-anchor="end" class="sm">relay side: 12 V, GND 2</text></svg><figcaption>Inside the dashed box nothing but light crosses the gap.</figcaption></figure>';

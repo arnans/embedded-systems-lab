@@ -58,3 +58,8 @@
 .fig.solo { max-width: 440px; margin: 0 auto 14px; }
 .sch figcaption { text-align: center; font-size: .85rem; color: var(--muted); }
 .part-photo { max-width: 340px; margin: 10px 0 12px; }
+.sch .hl { fill: none; stroke: var(--s1); stroke-width: 3; }
+.sch.in-given { margin: 4px auto 10px; }
+.sch.in-given figcaption { font-weight: 400; }
+.sch.wide { max-width: 520px; }
+.sch .slot { stroke: var(--s1); stroke-width: 2; }
