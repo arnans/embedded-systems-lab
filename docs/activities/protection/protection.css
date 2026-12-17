@@ -57,3 +57,4 @@
 .cmp td:first-child { color: var(--muted); }
 .fig.solo { max-width: 440px; margin: 0 auto 14px; }
 .sch figcaption { text-align: center; font-size: .85rem; color: var(--muted); }
+.part-photo { max-width: 340px; margin: 10px 0 12px; }

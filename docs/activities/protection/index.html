@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../power/ws.css">
 <link rel="stylesheet" href="../drivers/drivers.css?v=4">
 <link rel="stylesheet" href="../sensors/sensors.css?v=9">
-<link rel="stylesheet" href="protection.css?v=2">
+<link rel="stylesheet" href="protection.css?v=3">
 </head>
 <body>
 <header class="bar">
@@ -27,12 +27,12 @@
   <div class="yours"><b class="given-h">Yellow boxes</b>Our answers go here.</div>
 </div>
 <h3>Every question uses one controller</h3>
-<p>A float switch in the tank tells the ESP32 when the water is low. The ESP32 switches a 12 V relay through a 2N3904, and the relay switches a 220 V pump. Each question protects one part of it: the relay coil, the supply, the mains, the input wire, and the ESP32 itself. It is the same system as the Circuit Protection exercise on 22 Dec.</p>
+<p>A float switch in the tank tells the ESP32 when the water is low. The ESP32 switches a 12 V relay through a 2N3904, and the relay switches a 220 V pump. Each question protects one part of it: the relay coil, the supply, the mains, the input wire, and the ESP32 itself.</p>
 <div id="main-load"></div>
 <ul class="tight">
   <li>No datasheets today. Every value you need is in the green Given panel or in a drawing.</li>
   <li>Each protection part starts with a short <b>About the device</b> page: a photo, a typical circuit, and graphs of what happens before and after we add it. Read it, then answer the question after it.</li>
-  <li>Questions 1–3 are about the flyback diode: every Mini Project with a coil needs one at its demo.</li>
+  <li>Questions 1–3 are about the flyback diode: every circuit that switches a coil needs one.</li>
   <li>No calculator needed: type a formula starting with <b>=</b>, such as <code>=12/400*1000</code>, then press Enter. On a phone, tap <b>fx</b> beside the box first to get a keyboard with = and the operators.</li>
 </ul>
 <div class="pager"><span></span><a class="btn" href="#iflyback">Start: the flyback diode →</a></div>
@@ -47,6 +47,7 @@
     <li>MOVs: <a href="https://commons.wikimedia.org/wiki/File:Varistoren.jpg">“Varistoren”</a> by Stefan Riepl (Quark48), public domain.</li>
     <li>TVS diodes: <a href="https://commons.wikimedia.org/wiki/File:Transils-01.jpeg">“Transils-01”</a> by Movzx, public domain.</li>
     <li>PC817: <a href="https://commons.wikimedia.org/wiki/File:Hewlett-Packard_DeskJet_1220C_-_board_1_-_Sharp_PC817-0005.jpg">“Hewlett-Packard DeskJet 1220C - board 1 - Sharp PC817”</a> by Raimond Spekking, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
+    <li>Relay module: <a href="https://commons.wikimedia.org/wiki/File:SRD-05VDC-SL-C_5V_one-channel_relay_module.jpg">“SRD-05VDC-SL-C 5V one-channel relay module”</a> by Suyash Dwivedi, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped.</li>
     <li>Optocoupler cross section: <a href="https://commons.wikimedia.org/wiki/File:Optocoupler_cross_section.jpg">“Optocoupler cross section”</a> by TubeTimeUS, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</li>
   </ul>
 </details>
@@ -58,7 +59,7 @@
 </main>
 
 <script src="config.js?v=2"></script>
-<script src="questions.js?v=2"></script>
+<script src="questions.js?v=4"></script>
 <script src="intros.js?v=1"></script>
 <script>
 /* ---------- render ---------- */

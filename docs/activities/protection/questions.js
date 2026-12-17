@@ -86,6 +86,25 @@ function lowside(d, title, note, flow) {
     (note ? '<p class="note">' + note + '</p>' : '') + '</figure>';
 }
 
+function uln2003() {                            // one ULN2003 channel driving a motor, COM left open
+  return '<figure class="sch"><svg viewBox="0 0 300 256" role="img" aria-label="ULN2003, one channel, simplified. A GPIO drives the IN pin. Inside, a transistor connects the OUT pin to the E pin, which goes to ground. A diode inside runs from OUT up to the COM pin, stripe at COM. The motor connects from the 12 volt motor supply to OUT. The COM pin is not connected.">' +
+    '<rect class="chip" x="60" y="60" width="150" height="160" rx="6"/>' +
+    '<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M14 175H112M112 166L130 155V150H250M112 184L130 195V232M118 232H142M123 239H137M128 246H132M250 26V52M250 88V150"/>' +
+    '<path d="M112 158V192" stroke-width="4"/><circle cx="122" cy="175" r="24" stroke-width="1.5"/><circle cx="250" cy="70" r="18"/>' +
+    diode(165, 40, 150, true) + '<circle cx="165" cy="35" r="5" stroke-width="2"/></g>' +
+    '<path class="fill" d="M130 195L118.5 192.7L122.7 185.9Z"/><circle cx="165" cy="150" r="4.5" fill="currentColor"/>' +
+    '<text x="296" y="18" text-anchor="end">+12 V motor supply</text><text x="250" y="75" text-anchor="middle" class="lbl">M</text>' +
+    '<text x="155" y="40" text-anchor="end">COM: not connected</text>' +
+    '<text x="68" y="80" class="lbl">ULN2003</text><text x="68" y="96" class="sm">1 of 7 channels</text>' +
+    '<text x="174" y="76" class="sm">COM</text><text x="204" y="144" text-anchor="end" class="sm">OUT</text>' +
+    '<text x="66" y="169" class="sm">IN</text><text x="136" y="214" class="sm">E</text><text x="14" y="168" class="sm">GPIO</text></svg>' +
+    '<figcaption>Inside the ULN2003: one channel, simplified.</figcaption></figure>';
+}
+
+var RELAY_PHOTO = '<figure class="photo part-photo"><img src="img/relay-module.jpg" width="640" height="441" alt="A blue one-channel relay module on a small black board. Below the relay are D1, a small black diode, and Q1, a transistor; the pins on the right are marked S, plus and minus." loading="lazy">' +
+  '<figcaption>A typical one-channel relay module. D1 is the diode across the relay coil; Q1 is the transistor that drives the coil.</figcaption></figure>';
+
 var PROT = ["Flyback diode", "Polyswitch", "MOV", "TVS", "Opto-isolator"];
 
 var QUESTIONS = [
@@ -122,27 +141,27 @@ var QUESTIONS = [
       { id: "c", title: "Circuit C, transistor turns OFF", fields: [
         { k: "off", label: "Does its diode catch the spike?", seg: YN, ans: "No", hint: "The spike drives the collector far above GND. Is C's diode forward or reverse biased then?", wide: 1 }] },
       { id: "d", title: "Circuit A, right after switch-off", given: [{ l: "Diode forward drop", v: "0.7 V" }], fields: [
-        { k: "v", label: "Collector voltage", unit: "V", ans: 12.7, tol: 0.005, traps: [[3000, "That is without a diode. Circuit A has one.", 0.02], [0.7, "The diode joins the collector to +12 V, so the collector sits one diode drop above +12 V.", 0.02], [11.3, "The coil pushes the collector up, above +12 V, not below.", 0.005], [12, "Add the diode's forward drop.", 0.001]], hint: "12 V + the diode drop." }] }
+        { k: "v", label: "Collector voltage to start conducting through the flyback diode", unit: "V", wide: 1, ans: 12.7, tol: 0.005, traps: [[3000, "That is without a diode. Circuit A has one.", 0.02], [0.7, "The diode joins the collector to +12 V, so the collector sits one diode drop above +12 V.", 0.02], [11.3, "The coil pushes the collector up, above +12 V, not below.", 0.005], [12, "Add the diode's forward drop.", 0.001]], hint: "12 V + the diode drop." }] }
     ],
     why: "<p><b>Circuit A.</b> While the transistor is ON the diode is reverse biased and carries nothing. At switch-off the coil's 30 mA flows round the loop coil → diode → coil and dies away within about a millisecond. The collector only rises to 12 + 0.7 = <b>12.7 V</b>, well inside 40 V.</p>" +
       "<p><b>Circuit B</b> (diode backwards) is a short circuit through the diode and the transistor every time the transistor turns ON: the relay doesn't click and the diode or the transistor burns. <b>Circuit C</b> does nothing for this spike: the diode is reverse biased when the collector shoots up. A MOSFET's built-in body diode sits exactly where C's diode is, so it doesn't replace the flyback diode either.</p>" +
       "<p>Rule: the stripe goes to the + supply side of the coil. Any 1N4007 or 1N5819 is fine here: it must carry the coil current (30 mA) and block the supply (12 V).</p>" },
 
   { id: "q3", title: "Which loads need a flyback diode?",
-    given: [{ l: "CLO 3 rule", v: "a flyback diode on every inductive load" }, { l: "Diode already on a module", v: "counts", sub: "if we point to it and explain it at the demo" }],
-    steps: ["These are loads from this term's Mini Projects. For each one, decide what our circuit needs."],
+    given: [{ l: "Rule", v: "a flyback diode on every inductive load" }, { l: "Diode already on a module", v: "counts", sub: "if we can point to it on the board and explain it" }],
+    steps: ["These loads are common in microcontroller projects. For each one, decide what the circuit needs."],
     parts: [
       { id: "a", title: "12 V solenoid valve on a MOSFET (IRLZ44N)", fields: [{ k: "d", label: "Add a flyback diode across it?", seg: YN, ans: "Yes", hint: "What is inside a solenoid?", wide: 1 }] },
       { id: "b", title: "Small DC gear motor on a MOSFET", fields: [{ k: "d", label: "Add a flyback diode across it?", seg: YN, ans: "Yes", hint: "A motor's windings are coils.", wide: 1 }] },
       { id: "c", title: "12 V LED strip on a MOSFET", fields: [{ k: "d", label: "Add a flyback diode across it?", seg: YN, ans: "No", hint: "Is there a coil in an LED strip?", wide: 1 }] },
-      { id: "d", title: "Relay module: transistor and diode already on its board", fields: [{ k: "d", label: "What to do", opts: ["Add our own diode across the coil", "Nothing to add: point to the module's diode", "Nothing: a relay doesn't need one"], ans: "Nothing to add: point to the module's diode", hint: "The relay coil is inductive, and the module already has the diode.", wide: 1 }] },
-      { id: "e", title: "Motor on a ULN2003, COM pin left unconnected", fields: [{ k: "d", label: "What to do", opts: ["Nothing: the ULN2003 has diodes inside", "Connect COM to the motor's + supply", "Connect COM to GND"], ans: "Connect COM to the motor's + supply", hint: "The diodes inside run from each output to COM. Where must COM go to give the spike its loop?", wide: 1 }] },
+      { id: "d", title: "Relay module: transistor and diode already on its board", body: RELAY_PHOTO, fields: [{ k: "d", label: "What to do", opts: ["Add our own diode across the coil", "Nothing to add: point to the module's diode", "Nothing: a relay doesn't need one"], ans: "Nothing to add: point to the module's diode", hint: "The relay coil is inductive, and the module already has the diode.", wide: 1 }] },
+      { id: "e", title: "Motor on a ULN2003, COM pin left unconnected", body: uln2003(), fields: [{ k: "d", label: "What to do", opts: ["Nothing: the ULN2003 has diodes inside", "Connect COM to the motor's power supply", "Connect COM to GND"], ans: "Connect COM to the motor's power supply", hint: "The diodes inside run from each output to COM. Where must COM go to give the spike its loop?", wide: 1 }] },
       { id: "f", title: "220 V AC pump on the relay contacts", fields: [{ k: "d", label: "Add a flyback diode across it?", seg: YN, ans: "No", hint: "This is AC. What would a diode do on every other half cycle?", wide: 1 }] }
     ],
     why: "<p>Solenoids, motors and relay coils are all coils, so each needs a flyback diode. An LED strip has no coil.</p>" +
-      "<p>A diode that is already there counts: most relay modules and the ULN2003 have one. The ULN2003's diodes only work when <b>COM goes to the motor's + supply</b>, the same place the stripe goes in question 2. Left open, they protect nothing.</p>" +
+      "<p>A diode that is already there counts: most relay modules and the ULN2003 have one. The ULN2003's diodes only work when <b>COM goes to the motor's power supply</b>, the same place the stripe goes in question 2. Left open, they protect nothing.</p>" +
       "<p>No flyback diode on AC: on every other half cycle the diode would conduct straight across the supply. An AC coil gets an RC snubber or a MOV across it instead; the MOV in question 5 is a different job, guarding the whole line against surges.</p>" +
-      "<p>At the demo, the evaluator may ask any one of us: which load is the coil, where is its diode, and which way round. Be ready to point to it on the board and in the schematic.</p>" },
+      "<p>Whoever checks the board may ask: which load is the coil, where is its diode, and which way round? Be ready to point to it on the board and in the schematic.</p>" },
 
   { id: "q4", title: "Polyswitch: a fuse that resets",
     given: [SYS[0], { l: "Normal current", v: "0.3 A", sub: "ESP32 and relay coil, from the 12 V input" }, { l: "Short circuit", v: "2 A", sub: "the 12 V wire to the relay rubs through and touches GND: the adapter gives all it can" }],
@@ -203,5 +222,5 @@ var QUESTIONS = [
     ],
     why: "<p>Flyback diode on the coil (questions 1–3), polyswitch on the input (4), MOV on the mains and TVS on the input wire (5), opto-isolator between the logic and the power side (6).</p>" +
       "<p>An industrial PLC is built the same way: opto-isolators on every input terminal and relays on the outputs, so a fault in the field wiring stops at the terminals and never reaches the microcontroller inside.</p>" +
-      "<p>Not every board needs all five: a Mini Project with one solenoid and no mains wiring needs only the flyback diode. In the 22 Dec exercise we draw the pump controller in EasyEDA and decide which ones it really needs.</p>" }
+      "<p>Not every board needs all five: a board with one solenoid and no mains wiring needs only the flyback diode.</p>" }
 ];
