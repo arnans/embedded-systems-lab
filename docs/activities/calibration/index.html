@@ -5,149 +5,226 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Mini Project calibration</title>
-<link rel="stylesheet" href="../power/ws.css">
+<link rel="stylesheet" href="calib.css?v=1">
 <style>
-  .case { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 12px 0; }
-  .case h2 { margin: 0 0 6px; font-size: 1.05rem; line-height: 1.35; }
-  .case h2 .id { margin-right: 6px; }
-  .case.done { border-color: var(--accent); }
-  .clo { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 6px 0; }
-  .clo + .clo { border-top: 1px solid var(--line); }
-  .clo .name { font-weight: 600; }
-  .clo .name small { display: block; font-weight: 400; color: var(--muted); }
-  .seg span { min-width: 48px; font-weight: 600; }
-  .legend { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0; font-size: .95rem; }
-  .legend b { text-align: center; }
-  .count { font-weight: 600; }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px 12px; align-items: center; justify-content: space-between;
+    padding: 8px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .status { font-size: .85rem; }
+  .status.on { color: var(--accent); } .status.off { color: var(--muted); } .status.err { color: var(--warn); }
+  main { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 18px 0 4px; line-height: 1.35; }
+  h2 { font-size: 1.2rem; margin: 28px 0 6px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+  .wait { text-align: center; padding: 28px 16px; }
+  .wait .big { font-size: 1.25rem; font-weight: 700; }
+  .phase { display: inline-block; font-size: .85rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .eval { border-top: 3px solid var(--accent); margin-top: 28px; }
+  .ev { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+  .ev h3 { margin: 0 0 8px; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ev h3 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
+  .ev h3 a { font-size: .85rem; font-weight: 400; }
+  .lvs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .lv { min-height: 52px; border: 1px solid var(--line); border-radius: 10px; background: var(--input); color: var(--fg); cursor: pointer; line-height: 1.15; padding: 4px; }
+  .lv b { display: block; font-size: 1.2rem; }
+  .lv small { font-size: .7rem; color: var(--muted); }
+  .lv[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .lv[aria-pressed="true"] small { color: var(--bg); }
+  .ncl { margin: 10px 0 4px; font-size: .9rem; color: var(--muted); }
+  .chk { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; margin: 4px 0; cursor: pointer; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--warn); }
+  .chk:has(input:checked) { border-color: var(--warn); background: var(--input); }
+  .go { display: block; width: 100%; min-height: 52px; margin: 16px 0 6px; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+  .go:disabled { opacity: .45; cursor: default; }
+  .ghost { min-height: 44px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--accent); cursor: pointer; }
+  .sum { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; text-align: left; width: fit-content; margin: 12px auto; }
+  details.again { margin: 16px 0; }
+  details.again > summary { cursor: pointer; font-weight: 600; min-height: 40px; line-height: 40px; }
 </style>
 </head>
 <body>
 <header class="bar">
   <b>Mini Project calibration</b>
-  <span id="status" class="status off">● ยังไม่ได้ส่ง</span>
+  <span id="status" class="status off">● กำลังเชื่อมต่อ…</span>
 </header>
+<main id="app"></main>
 
-<main>
-<h1>ระดับที่ให้กับกรณีศึกษา</h1>
-<p class="lead">ใส่ระดับตามที่ให้ไว้ในตารางท้ายเอกสารกรณีศึกษา ระบบไม่ถามชื่อ และเก็บเฉพาะระดับ กระดานจะแสดงเฉพาะจำนวนรวม ระหว่างคุยกันในที่ประชุม ถ้าเปลี่ยนใจก็กดเปลี่ยนได้</p>
-<div class="legend">
-  <b>M</b><span>Mastery</span>
-  <b>N</b><span>Near Mastery</span>
-  <b>B</b><span>Below Mastery</span>
-  <b>X</b><span>No Evidence</span>
-</div>
-<p class="muted">กดปุ่มที่เลือกอยู่ซ้ำเพื่อลบคำตอบนั้น · ตอบแล้ว <span class="count" id="count">0</span> จาก 18 ช่อง</p>
-<div id="cases"></div>
-<footer>
-  <p class="muted">คำตอบเก็บไว้ในเครื่องนี้ด้วย</p>
-  <button id="clear" type="button" class="ghost">ล้างคำตอบทั้งหมด</button>
-</footer>
-</main>
-
+<script src="calib.js?v=1"></script>
 <script>
-/* Votes go to es/<ACTIVITY>/<day>/<GROUP>/<device>: no names, one random id per browser.
-   The board and answer key are in the private courses repo (261314-embedded-systems/2-69/planning/calibration-board.html). */
-var ACTIVITY = "calibration", GROUP = "staff";
-var DB = "https://iot-farm-workshop-default-rtdb.asia-southeast1.firebasedatabase.app";
-var CASES = [
-  { id: "A", name: "ระบบควบคุมอุณหภูมิ เทียบ On-Off กับ PID" },
-  { id: "B", name: "ประตูจับเวลาวิ่งระยะสั้นด้วยเลเซอร์" },
-  { id: "C", name: "ตู้สาธิตแรงลอยตัวของโคมลอย" },
-  { id: "D", name: "เครื่องทดสอบเวลาตอบสนองและแรงบีบมือ" },
-  { id: "E", name: "ไดนาโมสาธิตการเหนี่ยวนำแม่เหล็กไฟฟ้า" },
-  { id: "F", name: "เกมทดสอบเวลาตอบสนองด้วยการเขย่า บนบอร์ด GoGo CM" }
-];
-var CLOS = [
-  { k: "c2", name: "CLO 2", sub: "Sensing" },
-  { k: "c3", name: "CLO 3", sub: "Actuation" },
-  { k: "c4", name: "CLO 4", sub: "IoT" }
-];
-var LEVELS = ["M", "N", "B", "X"];
+var app = document.getElementById("app");
+var PREVIEW = /[?&]preview\b/.test(location.search);    // ?preview: sends nothing; ?preview&case=B&phase=vote to look at a screen
 
-var KEY = "es-ws." + ACTIVITY + ".v1", store;
+/* ---------- local store: answers survive a reload ---------- */
+var KEY = "es-ws." + CAL.ACTIVITY + ".v2", store;
 try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { store = {}; }
-store.v = store.v || {};
 if (!store.dev) store.dev = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, "x");
+store.ans = store.ans || {};       // submitted, per case: {lv: {c2: "M"}, nc: {c2: {filt: true}}, at}
+store.draft = store.draft || {};   // being filled in, per case
+store.edit = store.edit || {};     // case id -> reopened for changes
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
 
-/* ---------- the form ---------- */
-var box = document.getElementById("cases");
-CASES.forEach(function (c) {
-  var sec = document.createElement("section");
-  sec.className = "case";
-  sec.id = "case-" + c.id;
-  var html = '<h2><span class="id">' + c.id + '</span>กรณี ' + c.id + ': ' + c.name + '</h2>';
-  CLOS.forEach(function (clo) {
-    html += '<div class="clo"><span class="name">' + clo.name + '<small>' + clo.sub + '</small></span>' +
-      '<span class="seg" role="radiogroup" aria-label="กรณี ' + c.id + ' ' + clo.name + '">' +
-      LEVELS.map(function (l) {
-        return '<label><input type="radio" name="' + c.id + clo.k + '" value="' + l + '" data-case="' + c.id + '" data-clo="' + clo.k + '"><span>' + l + '</span></label>';
-      }).join("") + '</span></div>';
-  });
-  sec.innerHTML = html;
-  box.appendChild(sec);
-});
-
-function paint() {
-  var n = 0;
-  document.querySelectorAll("input[type=radio]").forEach(function (r) {
-    var v = (store.v[r.dataset.case] || {})[r.dataset.clo];
-    r.checked = v === r.value;
-  });
-  CASES.forEach(function (c) {
-    var got = CLOS.filter(function (clo) { return (store.v[c.id] || {})[clo.k]; }).length;
-    n += got;
-    document.getElementById("case-" + c.id).classList.toggle("done", got === CLOS.length);
-  });
-  document.getElementById("count").textContent = n;
-}
-
-/* A tap on the chosen level clears it (radios can't be unchecked otherwise). */
-box.addEventListener("click", function (e) {
-  var r = e.target.closest("label") && e.target.closest("label").querySelector("input[type=radio]");
-  if (!r) return;
-  e.preventDefault();
-  var c = r.dataset.case, k = r.dataset.clo, cur = (store.v[c] || {})[k];
-  store.v[c] = store.v[c] || {};
-  if (cur === r.value) delete store.v[c][k]; else store.v[c][k] = r.value;
-  if (!Object.keys(store.v[c]).length) delete store.v[c];
-  persist();
-  setTimeout(paint, 0);   // after the browser undoes the cancelled click, or the radio would show the old state
-  pushSoon();
-});
-document.getElementById("clear").addEventListener("click", function () {
-  if (!confirm("ล้างคำตอบทั้งหมดในเครื่องนี้?")) return;
-  store.v = {};
-  persist();
-  paint();
-  pushNow();
-});
-
-/* ---------- sending ---------- */
-function today() {
-  var d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
+var tree = {}, ctl = { case: "none", phase: "wait", epoch: 0 }, synced = false;
 var statusEl = document.getElementById("status");
 function setStatus(cls, text) { statusEl.className = "status " + cls; statusEl.textContent = "● " + text; }
-var PREVIEW = /[?&]preview\b/.test(location.search);   // index.html?preview sends nothing
-var timer = null;
-function pushSoon() { clearTimeout(timer); timer = setTimeout(pushNow, 600); }
-function pushNow() {
-  clearTimeout(timer);
-  if (PREVIEW) { setStatus("off", "preview · ไม่ส่งข้อมูล"); return; }
-  var url = DB + "/es/" + ACTIVITY + "/" + today() + "/" + GROUP + "/" + store.dev + ".json";
-  var empty = !Object.keys(store.v).length;
-  var req = empty ? fetch(url, { method: "DELETE" })
-    : fetch(url, { method: "PUT", body: JSON.stringify({ group: GROUP, dev: store.dev, ts: Date.now(), ex: store.v }) });
-  req.then(function (r) { if (!r.ok) throw new Error(r.status); setStatus("on", empty ? "ยังไม่มีคำตอบ" : "ส่งแล้ว"); })
-    .catch(function () { setStatus("err", "ส่งไม่ได้ · คำตอบยังอยู่ในเครื่อง"); });
+
+/* A new day or a "start over" from the control page clears this phone's answers. */
+function checkEpoch() {
+  var day = CAL.today();
+  if (store.day !== day || store.epoch !== ctl.epoch) {
+    store.day = day; store.epoch = ctl.epoch; store.ans = {}; store.draft = {}; store.edit = {};
+    persist();
+    return true;
+  }
+  return false;
 }
 
-paint();
-if (Object.keys(store.v).length) pushNow();
-document.addEventListener("visibilitychange", function () { if (!document.hidden && Object.keys(store.v).length) pushSoon(); });
-window.addEventListener("online", pushSoon);
+/* ---------- sending ---------- */
+function push() {
+  if (PREVIEW) { setStatus("off", "preview · ไม่ส่งข้อมูล"); return Promise.resolve(); }
+  var ex = { on: Date.now(), epoch: ctl.epoch };
+  Object.keys(store.ans).forEach(function (k) { ex[k] = store.ans[k]; });
+  var url = CAL.dayUrl(CAL.today()) + "/staff/" + store.dev + ".json";
+  return fetch(url, { method: "PUT", body: JSON.stringify({ group: "staff", dev: store.dev, ts: Date.now(), ex: ex }) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); setStatus("on", "เชื่อมต่อแล้ว"); })
+    .catch(function () { setStatus("err", "ส่งไม่ได้ ลองใหม่อีกครั้ง"); throw new Error("send"); });
+}
+
+/* ---------- screens ---------- */
+var shown = "";            // which screen is on, so a vote from someone else doesn't redraw the form mid-answer
+function submittedCount(c) { return CAL.tally(CAL.staff(tree, ctl.epoch), c).n; }
+
+function render(force) {
+  var c = CAL.caseOf(ctl.case), view;
+  if (!synced) view = "loading";
+  else if (!c || ctl.phase === "wait") view = "wait";
+  else if (ctl.phase === "results") view = "results:" + c.id;
+  else if (store.ans[c.id] && !store.edit[c.id]) view = "sent:" + c.id;
+  else view = "form:" + c.id;
+  if (view === shown && !force) { refreshCounts(c); return; }
+  var first = shown.split(":")[1] !== (c && c.id) || shown.split(":")[0] !== view.split(":")[0];
+  shown = view;
+  var kind = view.split(":")[0];
+  if (kind === "loading") app.innerHTML = '<div class="card wait"><p class="big">กำลังเชื่อมต่อ…</p></div>';
+  else if (kind === "wait") app.innerHTML = waitHTML();
+  else if (kind === "form") app.innerHTML = formPage(c);
+  else if (kind === "sent") app.innerHTML = sentPage(c);
+  else app.innerHTML = resultsPage(c);
+  if (kind === "form") wireForm(c);
+  if (kind === "sent") document.getElementById("edit").onclick = function () { store.edit[c.id] = true; persist(); render(); };
+  refreshCounts(c);
+  if (first) window.scrollTo(0, 0);
+}
+function refreshCounts(c) {
+  var el = document.getElementById("cnt");
+  if (el && c) el.textContent = submittedCount(c);
+  if (shown.indexOf("results:") === 0) {
+    var r = document.getElementById("results");
+    if (r) r.innerHTML = CAL.resultsHTML(c, CAL.staff(tree, ctl.epoch), store.ans[c.id]);
+  }
+}
+
+function rulesHTML() { return '<details class="rules"><summary>เกณฑ์และกติกาที่ใช้ร่วมกัน</summary>' + CAL.RULES + '</details>'; }
+function head(c, phase) { return '<span class="phase">' + phase + '</span><h1>กรณี ' + c.id + ': ' + c.name + '</h1>'; }
+
+function waitHTML() {
+  return '<div class="card wait"><p class="big">รอผู้ดำเนินการเปิดกรณีศึกษา</p>' +
+    '<p class="muted">เมื่อเปิดแล้ว หน้านี้จะแสดงกรณีให้อ่านเอง ไม่ต้องกดรีเฟรช ระบบไม่ถามชื่อ และเก็บเฉพาะระดับกับหัวข้อที่เลือก</p></div>' + rulesHTML();
+}
+
+function formPage(c) {
+  var d = store.draft[c.id] || (store.ans[c.id] ? JSON.parse(JSON.stringify(store.ans[c.id])) : { lv: {}, nc: {} });
+  store.draft[c.id] = d;
+  d.lv = d.lv || {}; d.nc = d.nc || {};
+  var h = head(c, "อ่านกรณี แล้วให้ระดับ") + rulesHTML() + '<h2>ข้อมูลกรณี</h2>' + CAL.caseHTML(c) +
+    '<section class="eval"><h2>ประเมิน</h2><p class="muted">ให้ระดับ CLO ละ 1 ระดับ แล้วเลือกหัวข้อที่ไม่นับ (หลักฐานขาดอย่างชัดเจน หรือไม่ได้นำเสนอ) ทำคนเดียว ไม่ปรึกษากัน</p>';
+  CAL.CLOS.forEach(function (clo) {
+    var nc = d.nc[clo.k] || {};
+    h += '<div class="ev"><h3><span>' + clo.name + ' <small>' + clo.sub + ' · ขั้นต่ำ ' + clo.min + '</small></span><a href="#info-' + clo.k + '">อ่านอีกครั้ง ↑</a></h3>' +
+      '<div class="lvs" role="group" aria-label="ระดับ ' + clo.name + '">' + CAL.LEVELS.map(function (l) {
+        return '<button type="button" class="lv" data-clo="' + clo.k + '" data-lv="' + l[0] + '" aria-pressed="' + (d.lv[clo.k] === l[0]) + '"><b>' + l[0] + '</b><small>' + l[1] + '</small></button>';
+      }).join("") + '</div><p class="ncl">หัวข้อที่ไม่นับ</p>' + clo.topics.map(function (tp) {
+        return '<label class="chk"><input type="checkbox" data-clo="' + clo.k + '" data-tp="' + tp[0] + '"' + (nc[tp[0]] ? " checked" : "") + '>' + tp[1] + '</label>';
+      }).join("") + '</div>';
+  });
+  return h + '<button type="button" class="go" id="send"></button><p class="muted small" id="sendmsg"></p>' +
+    '<p class="muted small">ส่งแล้ว <b id="cnt">0</b> คน · แก้คำตอบได้จนกว่าผู้ดำเนินการจะเปิดผล</p></section>';
+}
+function wireForm(c) {
+  var d = store.draft[c.id];
+  function ready() {
+    var missing = CAL.CLOS.filter(function (clo) { return !d.lv[clo.k]; }).map(function (clo) { return clo.name; });
+    var b = document.getElementById("send");
+    b.disabled = missing.length > 0;
+    b.textContent = store.ans[c.id] ? "ส่งคำตอบที่แก้แล้ว" : "ส่งคำตอบ";
+    document.getElementById("sendmsg").textContent = missing.length ? "ยังไม่ได้ให้ระดับ: " + missing.join(", ") : "";
+  }
+  app.querySelectorAll(".lv").forEach(function (b) {
+    b.onclick = function () {
+      d.lv[b.dataset.clo] = b.dataset.lv;
+      app.querySelectorAll('.lv[data-clo="' + b.dataset.clo + '"]').forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+      persist(); ready();
+    };
+  });
+  app.querySelectorAll(".chk input").forEach(function (x) {
+    x.onchange = function () {
+      var m = d.nc[x.dataset.clo] = d.nc[x.dataset.clo] || {};
+      if (x.checked) m[x.dataset.tp] = true; else delete m[x.dataset.tp];
+      if (!Object.keys(m).length) delete d.nc[x.dataset.clo];
+      persist();
+    };
+  });
+  document.getElementById("send").onclick = function () {
+    var b = this;
+    b.disabled = true;
+    var prev = store.ans[c.id];
+    store.ans[c.id] = { lv: d.lv, nc: d.nc, at: Date.now() };
+    push().then(function () {
+      delete store.edit[c.id]; delete store.draft[c.id]; persist(); render();
+    }, function () {
+      if (prev) store.ans[c.id] = prev; else delete store.ans[c.id];
+      document.getElementById("sendmsg").textContent = "ส่งไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง";
+      b.disabled = false;
+    });
+  };
+  ready();
+}
+
+function sentPage(c) {
+  var a = store.ans[c.id];
+  var sum = CAL.CLOS.map(function (clo) {
+    var nc = Object.keys((a.nc && a.nc[clo.k]) || {}).map(function (t) { return CAL.topicName(clo, t); });
+    return '<b>' + clo.name + '</b><span>' + a.lv[clo.k] + (nc.length ? ' · ไม่นับ ' + nc.join(", ") : "") + '</span>';
+  }).join("");
+  return head(c, "ส่งคำตอบแล้ว") + '<div class="card wait"><p class="big">ส่งคำตอบแล้ว รอผู้ดำเนินการเปิดผล</p>' +
+    '<p class="muted">ส่งแล้ว <b id="cnt">0</b> คน</p><div class="sum">' + sum + '</div>' +
+    '<button type="button" class="ghost" id="edit">แก้คำตอบ</button></div>' +
+    '<details class="again"><summary>อ่านกรณีอีกครั้ง</summary>' + CAL.caseHTML(c) + '</details>';
+}
+
+function resultsPage(c) {
+  return head(c, "ผลและเฉลย") + (store.ans[c.id] ? "" : '<p class="muted">คุณไม่ได้ส่งคำตอบกรณีนี้</p>') +
+    '<div id="results"></div><details class="again"><summary>อ่านกรณีอีกครั้ง</summary>' + CAL.caseHTML(c) + '</details>';
+}
+
+/* ---------- live control and votes ---------- */
+function onData() {
+  ctl = CAL.control(tree);
+  var fresh = checkEpoch();
+  if (!synced || fresh) { synced = true; push().catch(function () {}); render(true); return; }
+  render();
+}
+if (PREVIEW) {
+  var q = new URLSearchParams(location.search);
+  tree = { host: { control: { ex: { case: q.get("case") || "none", phase: q.get("phase") || "wait", epoch: 0 } } } };
+  onData();
+} else {
+  var es = new EventSource(CAL.dayUrl(CAL.today()) + ".json");
+  var on = function (kind) { return function (ev) { var m = JSON.parse(ev.data); tree = CAL.apply(tree, kind, m.path, m.data); onData(); }; };
+  es.addEventListener("put", on("put"));
+  es.addEventListener("patch", on("patch"));
+  es.addEventListener("cancel", function () { setStatus("err", "ฐานข้อมูลไม่ให้อ่าน"); });
+  es.onerror = function () { setStatus("err", "กำลังเชื่อมต่อใหม่…"); };
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && synced) push().catch(function () {}); });
+}
 </script>
 </body>
 </html>
