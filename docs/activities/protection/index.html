@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../power/ws.css">
 <link rel="stylesheet" href="../drivers/drivers.css?v=4">
 <link rel="stylesheet" href="../sensors/sensors.css?v=9">
-<link rel="stylesheet" href="protection.css?v=6">
+<link rel="stylesheet" href="protection.css?v=7">
 </head>
 <body>
 <header class="bar">
@@ -26,13 +26,15 @@
   <div class="given"><b class="given-h">Given</b>Parameters for the question. Read these first.</div>
   <div class="yours"><b class="given-h">Yellow boxes</b>Our answers go here.</div>
 </div>
+<h3>What we'll learn: five protection devices</h3>
+<p class="muted">Tap a device for its About page, or a number to go straight to its question.</p>
+<ul id="devlist" class="devs"></ul>
 <h3>Every question uses one controller</h3>
 <p>A float switch in the tank tells the ESP32 when the water is low. The ESP32 switches a 12 V relay through a 2N3904, and the relay switches a 220 V pump. Each question protects one part of it: the relay coil, the supply, the mains, the input wire, and the ESP32 itself.</p>
 <div id="main-load"></div>
 <ul class="tight">
   <li>No datasheets today. Every value you need is in the green Given panel or in a drawing.</li>
   <li>Each protection part starts with a short <b>About the device</b> page: a photo, a typical circuit, and graphs of what happens before and after we add it. Read it, then answer the question after it.</li>
-  <li>Questions 1–3 are about the flyback diode: every circuit that switches a coil needs one.</li>
   <li>No calculator needed: type a formula starting with <b>=</b>, such as <code>=12/400*1000</code>, then press Enter. On a phone, tap <b>fx</b> beside the box first to get a keyboard with = and the operators.</li>
 </ul>
 <div class="pager"><span></span><a class="btn" href="#iflyback">Start: the flyback diode →</a></div>
@@ -105,6 +107,21 @@ function givenHtml(tiles, formula, small) {
   }).join("") + '</div>' + (formula ? '<div class="formula">' + formula + '</div>' : '') + '</div>';
 }
 document.getElementById("main-load").innerHTML = givenHtml(SYS) + SYS_SVG;
+(function () {                                 // start page: the devices, as an overview and an index
+  var qs = {};                                 // About page id -> the questions it introduces
+  Object.keys(ABOUT).forEach(function (q) { ABOUT[q].forEach(function (i) { (qs[i] = qs[i] || []).push(q); }); });
+  function qlinks(list) {
+    return '<span class="qs">' + (list.length > 1 ? "Questions" : "Question") + list.map(function (q) {
+      return ' <a href="#' + q + '" aria-label="Question ' + q.slice(1) + '">' + q.slice(1) + '</a>';
+    }).join("") + '</span>';
+  }
+  document.getElementById("devlist").innerHTML = INTROS.map(function (d) {
+    return '<li><a href="#' + d.id + '" tabindex="-1" aria-hidden="true"><img src="img/' + d.photo.src + '" width="64" height="64" alt="" loading="lazy"></a>' +
+      '<span class="tx"><a class="nm" href="#' + d.id + '">' + d.name + '</a><span class="ld">' + d.lede + '</span>' + qlinks(qs[d.id] || []) + '</span></li>';
+  }).join("") +
+    '<li><a href="#q7" tabindex="-1" aria-hidden="true" class="ph">A–E</a><span class="tx"><a class="nm" href="#q7">All five together</a>' +
+    '<span class="ld">Put each part in its slot in the pump controller.</span>' + qlinks(["q7"]) + '</span></li>';
+})();
 function plain(h) { return h.replace(/<[^>]+>/g, ""); }
 document.getElementById("nav").appendChild(el("a", { href: "#start", "data-page": "start", title: "Instructions", "aria-label": "Instructions" }, "i"));
 var ORDER = [];                                // every page after the instructions, in reading order

@@ -63,3 +63,12 @@
 .sch.in-given figcaption { font-weight: 400; }
 .sch.wide { max-width: 520px; }
 .sch .slot { stroke: var(--s1); stroke-width: 2; }
+.devs { list-style: none; padding: 0; margin: 6px 0 18px; display: grid; gap: 8px; }
+.devs li { display: flex; gap: 12px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.devs img, .devs .ph { display: block; flex: none; width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.devs .ph { display: grid; place-items: center; box-sizing: border-box; border: 2px dashed var(--s1); color: var(--fg); font-weight: 700; text-decoration: none; }
+.devs .tx { display: grid; gap: 2px; min-width: 0; }
+.devs .nm { font-weight: 700; }
+.devs .ld { font-size: .9rem; }
+.devs .qs { font-size: .85rem; color: var(--muted); }
+.devs .qs a { display: inline-block; min-width: 1.9em; margin-left: 2px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; text-align: center; text-decoration: none; font-weight: 700; }
