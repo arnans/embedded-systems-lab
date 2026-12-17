@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="calib.css?v=1">
+<title>Calibration control · Mini Project</title>
+<style>
+  body { font-size: 18px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 12px 20px 40px; }
+  .top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; }
+  .top h1 { margin: 0; font-size: 1.4rem; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; color: var(--muted); font-size: .95rem; }
+  .meta b { color: var(--fg); font-size: 1.4rem; }
+  .join { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 8px 12px; cursor: pointer; }
+  .join #qr { width: 150px; height: 150px; padding: 6px; background: #fff; border-radius: 8px; }
+  .join #qr svg { display: block; width: 100%; height: 100%; }
+  .join .url { display: block; font-size: .8rem; color: var(--muted); word-break: break-all; max-width: 13em; }
+  .join.small #qr { width: 60px; height: 60px; padding: 3px; }
+  .join.small .url { display: none; }
+
+  .cases { display: grid; grid-template-columns: 160px repeat(3, 1fr); gap: 8px; margin: 14px 0 8px; }
+  .cbtn { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); padding: 8px 12px; text-align: left; cursor: pointer; min-height: 64px; }
+  .cbtn b { font-size: 1.25rem; margin-right: 6px; }
+  .cbtn small { display: block; color: var(--muted); font-size: .8rem; }
+  .cbtn[aria-current] { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 4px; }
+  .ctl .state { font-weight: 700; margin-right: auto; }
+  .ctl button { min-height: 46px; padding: 6px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+  .ctl button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+  .ctl button[hidden] { display: none; }
+  .big { font-size: 3rem; font-weight: 800; }
+  .count { text-align: center; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin: 12px 0; }
+  .count .muted { font-size: 1.05rem; }
+  h2 { font-size: 1.6rem; margin: 14px 0 4px; }
+  .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: start; }
+  .cols .res { margin: 0; }
+  @media (max-width: 1000px) { .cols, .cases { grid-template-columns: 1fr; } }
+  .peek { outline: 3px dashed var(--warn); outline-offset: 6px; border-radius: 8px; }
+  .peekbar { color: var(--warn); font-weight: 700; margin: 8px 0; }
+  footer { margin-top: 28px; display: flex; gap: 12px; align-items: center; justify-content: space-between; color: var(--muted); font-size: .9rem; }
+  footer button { min-height: 40px; padding: 4px 14px; border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--warn); cursor: pointer; }
+  .err { color: var(--warn); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div>
+    <h1>Calibration control · Mini Project</h1>
+    <div class="meta"><span><b id="open">0</b> คนเปิดหน้าอยู่</span><span id="day"></span><span id="conn">กำลังเชื่อมต่อ…</span></div>
+  </div>
+  <aside class="join" id="join" title="คลิกเพื่อย่อหรือขยาย">
+    <div id="qr" role="img" aria-label="QR code ของหน้าประเมินสำหรับ TA"></div>
+    <div><b>สแกนเพื่อเข้าร่วม</b><span class="url" id="qurl"></span></div>
+  </aside>
+</div>
+
+<nav class="cases" id="cases" aria-label="เลือกกรณี"></nav>
+<div class="ctl">
+  <span class="state" id="state"></span>
+  <button type="button" id="peek" hidden>แอบดูผล (จอนี้เท่านั้น)</button>
+  <button type="button" id="back" hidden>กลับไปให้แก้คำตอบ</button>
+  <button type="button" id="show" class="primary" hidden>เปิดผลและเฉลย</button>
+</div>
+<div id="view"></div>
+
+<footer>
+  <span>หน้าควบคุม: อย่าแชร์ลิงก์นี้ให้ TA · เนื้อหากรณีและเฉลยอยู่ใน calib.js</span>
+  <button type="button" id="reset">เริ่มใหม่ (ล้างคำตอบทั้งหมด)</button>
+</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="calib.js?v=1"></script>
+<script>
+/* Control page for the calibration meeting (projector). Not linked from the public index; the database accepts
+   control writes from anyone, so the address is the only gate. Case text and key: calib.js in this folder.
+   ?demo runs with made-up TAs and writes nothing (add &case=E&phase=results to open a screen). */
+var DEMO = /[?&]demo\b/.test(location.search);
+document.addEventListener("DOMContentLoaded", function () { start(); });
+
+function start() {
+  var tree = {}, ctl = { case: "none", phase: "wait", epoch: 0 }, peek = false, day = CAL.today();
+  document.getElementById("day").textContent = "วันที่ " + day;
+
+  /* ---------- write the control document ---------- */
+  function setCtl(next) {
+    next.epoch = next.epoch === undefined ? ctl.epoch : next.epoch;
+    var doc = { group: "host", dev: "control", ts: Date.now(), ex: next };
+    peek = false;
+    if (DEMO) { tree.host = { control: doc }; ctl = CAL.control(tree); render(); return; }
+    fetch(CAL.dayUrl(day) + "/host/control.json", { method: "PUT", body: JSON.stringify(doc) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); })
+      .catch(function () { document.getElementById("conn").innerHTML = '<span class="err">ส่งคำสั่งไม่ได้ ลองอีกครั้ง</span>'; });
+  }
+
+  /* ---------- drawing ---------- */
+  var casesEl = document.getElementById("cases"), view = document.getElementById("view");
+  function render() {
+    var docs = CAL.staff(tree, ctl.epoch), c = CAL.caseOf(ctl.case);
+    document.getElementById("open").textContent = docs.length;
+
+    casesEl.innerHTML = '<button class="cbtn" type="button" data-id="none"' + (!c || ctl.phase === "wait" ? ' aria-current="true"' : "") + '><b>⏸</b>หน้ารอ<small>ไม่แสดงกรณีใด</small></button>' +
+      CAL.CASES.map(function (k) {
+        var n = CAL.tally(docs, k).n, on = c && c.id === k.id && ctl.phase !== "wait";
+        return '<button class="cbtn" type="button" data-id="' + k.id + '"' + (on ? ' aria-current="true"' : "") + '><b>' + k.id + '</b>ส่งแล้ว ' + n + ' คน<small>' + k.name + '</small></button>';
+      }).join("");
+
+    var state = document.getElementById("state"), show = document.getElementById("show"), back = document.getElementById("back"), pk = document.getElementById("peek");
+    show.hidden = back.hidden = pk.hidden = true;
+    if (!c || ctl.phase === "wait") {
+      state.textContent = "หน้ารอ: TA เห็นข้อความให้รอ";
+      view.innerHTML = '<div class="count"><p class="muted">ให้ TA สแกน QR code มุมขวาบน แล้วเลือกกรณีด้านบนเพื่อเริ่ม</p><div class="big">' + docs.length + '</div><p class="muted">คนเปิดหน้าอยู่</p></div>';
+      return;
+    }
+    var n = CAL.tally(docs, c).n;
+    if (ctl.phase === "vote") {
+      state.textContent = "กรณี " + c.id + ": TA กำลังอ่านและให้ระดับ";
+      show.hidden = false; pk.hidden = false;
+      pk.textContent = peek ? "ซ่อนผลที่แอบดู" : "แอบดูผล (จอนี้เท่านั้น)";
+      view.innerHTML = '<div class="count"><div class="big">' + n + ' / ' + docs.length + '</div><p class="muted">ส่งคำตอบกรณี ' + c.id + ' แล้ว จากคนที่เปิดหน้าอยู่</p></div>' +
+        (peek ? '<p class="peekbar">แอบดู: TA ยังไม่เห็นผลนี้ อย่าเปิดขึ้นจอ</p><div class="peek">' + resultsCols(c, docs) + '</div>'
+              : '<h2>กรณี ' + c.id + ': ' + c.name + '</h2>' + CAL.caseHTML(c));
+      return;
+    }
+    state.textContent = "กรณี " + c.id + ": เปิดผลและเฉลยแล้ว (TA เห็นบนโทรศัพท์ด้วย)";
+    back.hidden = false;
+    view.innerHTML = '<h2>กรณี ' + c.id + ': ' + c.name + '</h2>' + resultsCols(c, docs);
+  }
+  /* results in three columns for the projector: reuse the phone's results HTML, then split it by CLO */
+  function resultsCols(c, docs) {
+    var tmp = document.createElement("div");
+    tmp.innerHTML = CAL.resultsHTML(c, docs, null);
+    var secs = Array.prototype.slice.call(tmp.querySelectorAll(".res")).map(function (s) { return s.outerHTML; }).join("");
+    var rn = tmp.querySelector(".rn"), trap = tmp.querySelector(".trap");
+    return (rn ? rn.outerHTML : "") + '<div class="cols">' + secs + '</div>' + (trap ? trap.outerHTML : "");
+  }
+
+  /* ---------- controls ---------- */
+  casesEl.addEventListener("click", function (e) {
+    var b = e.target.closest(".cbtn");
+    if (!b) return;
+    if (b.dataset.id === "none") setCtl({ case: "none", phase: "wait" });
+    else setCtl({ case: b.dataset.id, phase: "vote" });
+  });
+  document.getElementById("show").onclick = function () { setCtl({ case: ctl.case, phase: "results" }); };
+  document.getElementById("back").onclick = function () { setCtl({ case: ctl.case, phase: "vote" }); };
+  document.getElementById("peek").onclick = function () { peek = !peek; render(); };
+  document.getElementById("reset").onclick = function () {
+    if (!confirm("ล้างคำตอบทั้งหมดของวันนี้ แล้วกลับไปหน้ารอ? (ใช้หลังซ้อม) TA ต้องตอบใหม่ทุกกรณี")) return;
+    setCtl({ case: "none", phase: "wait", epoch: ctl.epoch + 1 });
+  };
+
+  /* ---------- QR code ---------- */
+  document.getElementById("qurl").textContent = CAL.QUIZ_URL.replace("https://", "");
+  try {
+    var qr = qrcode(0, "M"); qr.addData(CAL.QUIZ_URL); qr.make();
+    document.getElementById("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  } catch (e) { document.getElementById("qr").hidden = true; }
+  document.getElementById("join").addEventListener("click", function () { this.classList.toggle("small"); });
+
+  /* ---------- live data ---------- */
+  var conn = document.getElementById("conn");
+  if (DEMO) {
+    conn.textContent = "demo · TA สมมติ ไม่ได้เขียนลงฐานข้อมูล";
+    var r = 11, staff = {};
+    var rnd = function () { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; };
+    for (var i = 0; i < 9; i++) {
+      var ex = { on: Date.now(), epoch: 0 };
+      CAL.CASES.forEach(function (c) {
+        var a = { lv: {}, nc: {}, at: Date.now() };
+        CAL.CLOS.forEach(function (clo) {
+          var key = c.key[clo.k], x = rnd();
+          a.lv[clo.k] = x < .6 ? key : x < .85 ? (key === "M" ? "N" : "M") : (key === "B" ? "N" : "B");
+          clo.topics.forEach(function (tp) {
+            var isKey = c.nc[clo.k].indexOf(tp[0]) >= 0;
+            if (rnd() < (isKey ? .7 : .12)) { a.nc[clo.k] = a.nc[clo.k] || {}; a.nc[clo.k][tp[0]] = true; }
+          });
+        });
+        if (rnd() < .9) ex[c.id] = a;
+      });
+      staff["demo" + i] = { group: "staff", dev: "demo" + i, ts: Date.now(), ex: ex };
+    }
+    tree = { staff: staff };
+    var q = new URLSearchParams(location.search);
+    if (q.get("case")) tree.host = { control: { ex: { case: q.get("case"), phase: q.get("phase") || "vote", epoch: 0 } } };
+    ctl = CAL.control(tree);
+    render();
+    return;
+  }
+  var es = new EventSource(CAL.dayUrl(day) + ".json");
+  function on(kind) {
+    return function (ev) { var m = JSON.parse(ev.data); tree = CAL.apply(tree, kind, m.path, m.data); ctl = CAL.control(tree); conn.textContent = "live"; render(); };
+  }
+  es.addEventListener("put", on("put"));
+  es.addEventListener("patch", on("patch"));
+  es.addEventListener("cancel", function () { conn.innerHTML = '<span class="err">ฐานข้อมูลไม่ให้อ่าน</span>'; });
+  es.onerror = function () { conn.textContent = "กำลังเชื่อมต่อใหม่…"; };
+  render();
+}
+</script>
+</body>
+</html>
